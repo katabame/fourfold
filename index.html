@@ -62,6 +62,14 @@ canvas.mini{display:block;width:100%;aspect-ratio:2/1}
 .pad{grid-area:pad;display:none;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .pad button{min-height:64px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;display:grid;place-items:center}
 .pad svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:3.5;pointer-events:none}
+#sky,#sparks{display:none;position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#sky{z-index:-1}
+#sparks{z-index:5}
+.fx #sky,.fx #sparks{display:block}
+.fx .well{background:#000000a8}
+.fx .l,.fx .r{background:#0000008c;box-shadow:0 0 0 5px #0000008c}
+.fx dl div,.fx .next,.fx .stats,.fx .match{background:#00000080}
+.fx .match div{background:none}
 @media(pointer:coarse){
 .machine{--cell:min(40px,(100cqh - 124px)/20,(100cqw - 2*var(--side) - 76px)/10);grid-template:"l well r" auto "pad pad pad" auto/var(--side) auto var(--side);row-gap:12px}
 .pad{display:grid}
@@ -88,6 +96,7 @@ dt,.cap{font-size:13px}
 </style>
 </head>
 <body>
+<canvas id="sky" aria-hidden="true"></canvas><canvas id="sparks" aria-hidden="true"></canvas>
 <div class="stage"><main class="machine">
 <section class="l" aria-label="得点">
 <h1><span>クラシック</span><span>テトリス</span></h1>
@@ -98,7 +107,7 @@ dt,.cap{font-size:13px}
 <div><dt>レベル</dt><dd class="num" id="level">0</dd></div>
 </dl>
 <ul class="keys">
-<li><b>← →</b>移動</li><li><b>↑ / X</b>右回転</li><li><b>Z</b>左回転</li><li><b>↓</b>速く落とす</li><li><b>P</b>一時停止</li><li><b>M</b>音</li>
+<li><b>← →</b>移動</li><li><b>↑ / X</b>右回転</li><li><b>Z</b>左回転</li><li><b>↓</b>速く落とす</li><li><b>P</b>一時停止</li><li><b>M</b>音</li><li><b>E</b>演出</li>
 </ul>
 </section>
 <div class="well">
@@ -109,6 +118,7 @@ dt,.cap{font-size:13px}
 <div class="step" id="step"><button id="minus" aria-label="開始レベルを下げる">−</button><span id="from"></span><button id="plus" aria-label="開始レベルを上げる">＋</button></div>
 <label class="seed" id="seedrow">シード<input id="seed" maxlength="6" aria-describedby="used" placeholder="ランダム" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"></label>
 <p id="used" role="status"></p>
+<button id="effects"></button>
 <button class="go" id="go"></button>
 <button id="again">最初から</button>
 </div>
@@ -172,7 +182,7 @@ const EN = {
   '最後の4ライン消し以降に、それ以外で消したライン数': 'Lines cleared without a Tetris since the last one',
   '開始レベルを下げる': 'Lower start level', '開始レベルを上げる': 'Raise start level', 'シード': 'Seed', 'ランダム': 'Random', '今回のシード': 'Seed',
   '準備はいい？': 'Ready?', '一時停止中': 'Paused', 'ゲームオーバー': 'Game over', 'スタート': 'Start', '再開': 'Resume', 'もう一度': 'Play again', '最初から': 'Restart',
-  '音 オン': 'Sound on', '音 オフ': 'Sound off', '点': ' points', '、ハイスコア更新！': ', new high score!',
+  '演出': 'Effects', '演出 オン': 'Effects on', '演出 オフ': 'Effects off', '音 オン': 'Sound on', '音 オフ': 'Sound off', '点': ' points', '、ハイスコア更新！': ', new high score!',
   '0000と0001で始まるシードは使えません': 'Seeds starting with 0000 or 0001 can’t be used', '0〜9とA〜Fの6桁で入力してください': 'Enter 6 characters, 0–9 or A–F',
 };
 let lang = store.get('lang', '');
@@ -193,7 +203,7 @@ function localize() {
   $('lang').setAttribute('aria-label', lang === 'ja' ? 'Switch to English' : '日本語に切り替え');
 }
 
-let badSeed = false, S, best = Number(store.get('best', 0)) || 0, muted = store.get('muted', false) === true;
+let badSeed = false, S, best = Number(store.get('best', 0)) || 0, muted = store.get('muted', false) === true, effects = store.get('effects', false) === true;
 let held = { left: false, right: false, down: false }, pressed = {}, dir = 0, das = 0;
 const FPS = 60.0988; // NES(NTSC)
 
@@ -259,7 +269,7 @@ function shift(dx, dy, dr = 0) {
   const p = { ...S.piece, x: S.piece.x + dx, y: S.piece.y + dy, r: (S.piece.r + dr + n) % n };
   if (!fits(p)) return false;
   S.piece = p;
-  if (dr) tone(520, .05);
+  if (dr) { if (effects) chime(p.x + 5); else tone(520, .05); fxMove(.07); }
   return true;
 }
 function lock() {
@@ -273,11 +283,13 @@ function lock() {
   }
   const c = cells(S.piece), low = H - 1 - Math.max(...c.map(p => p[1]));
   for (const [x, y] of c) if (y >= 0) S.board[y * W + x] = TONE[S.piece.t];
+  fxLock(c, TONE[S.piece.t]);
   if (S.soft > 1) addScore(S.soft - 1);
   S.piece = null;
   S.wipe = 0;
   S.clearing = [];
   for (let y = 0; y < H; y++) if (S.board.slice(y * W, y * W + W).every(Boolean)) S.clearing.push(y);
+  if (S.clearing.length) fxClear(S.clearing.length);
   S.wait = 10 + Math.min(4, Math.floor((low + 2) / 4)) * 2; // 低い位置ほど次が早く出る
   if (S.clearing.length) tone(S.clearing.length === 4 ? 1046 : 784, S.clearing.length === 4 ? .4 : .18); else tone(150, .06);
   render();
@@ -288,7 +300,7 @@ function collapse() {
   S.clearing = [];
   S.lines += n;
   if (n === 4) { S.tetris += 4; S.burn = 0; } else S.burn += n;
-  if (S.lines >= S.goal) { S.level = (S.level + 1) % 256; S.goal += 10; }
+  if (S.lines >= S.goal) { S.level = (S.level + 1) % 256; S.goal += 10; fxLevel(); }
   addScore(POINTS[n] * (S.level + 1)); // 消去後のレベルで計算する
   render();
 }
@@ -297,16 +309,19 @@ function saveBest() {
   if (S.score > best) { best = S.score; S.record = true; store.set('best', best); }
 }
 function slide() {
-  if (shift(dir, 0)) tone(260, .03); else das = 16; // 壁や積みに当たると溜めが満タンになる
+  if (shift(dir, 0)) { if (effects) chime(S.piece.x); else tone(260, .03); fxMove(.04); } else das = 16; // 壁や積みに当たると溜めが満タンになる
 }
 function tick() {
   const hit = pressed;
   pressed = {};
   S.frame++;
-  if (S.mode === 'curtain' && ++S.wait >= 80) { S.mode = 'over'; render(); }
+  if (S.mode === 'curtain') {
+    if (S.wait % 4 === 0) fxCurtain(S.wait / 4);
+    if (++S.wait >= 80) { S.mode = 'over'; render(); }
+  }
   if (S.mode !== 'play') return;
   if (S.clearing.length) { // 4フレームごとに5段階で消える(17〜20フレーム)
-    if (S.frame % 4 === 0 && ++S.wipe === 5) collapse();
+    if (S.frame % 4 === 0) { S.wipe++; fxWipe(); if (S.wipe === 5) collapse(); }
     return;
   }
   if (!S.piece) { // 出現待ちの間、横移動の溜めは増えも減りもしない
@@ -371,6 +386,7 @@ addEventListener('keydown', e => {
   if (e.repeat) return;
   if (e.code === 'KeyP' || e.code === 'Escape') pause();
   else if (e.code === 'KeyM') mute();
+  else if (e.code === 'KeyE') toggleEffects();
   else if (S.mode === 'play') press(k);
   else if (e.code === 'Enter') go();
   else if (k === 'left' || k === 'right') setStart(k === 'left' ? -1 : 1);
@@ -382,6 +398,7 @@ for (const b of $('pad').children) {
   b.addEventListener('contextmenu', e => e.preventDefault());
 }
 $('seed').oninput = () => { if (badSeed) { badSeed = false; render(); } };
+$('effects').onclick = toggleEffects;
 $('lang').onclick = () => { lang = lang === 'ja' ? 'en' : 'ja'; store.set('lang', lang); localize(); render(); };
 $('go').onclick = go;
 $('again').onclick = begin;
@@ -397,7 +414,12 @@ const TUNE = [[76,2],[71,1],[72,1],[74,2],[72,1],[71,1],[69,2],[69,1],[72,1],[76
   [0,1],[74,2],[77,1],[81,2],[79,1],[77,1],[76,3],[72,1],[76,2],[74,1],[72,1],[71,2],[71,1],[72,1],[74,2],[76,2],[72,2],[69,2],[69,2],[0,2]];
 const SLOW = [[76,4],[72,4],[74,4],[71,4],[72,4],[69,4],[68,6],[0,2],[76,4],[72,4],[74,4],[71,4],[72,2],[76,2],[81,4],[80,6],[0,2]];
 const SONG = [...TUNE, ...TUNE, ...SLOW];
-let audio = null, at = 0, note = 0;
+// 演出モードで加える低音。1小節ごとの根音
+const ROOTS = [40,45,40,45,38,45,40,45, 40,45,40,45,38,45,40,45, 45,40,45,40,45,40,45,40];
+const SCALE = [57,60,62,64,67,69,72,74,76,79,81,84,86,88,91];
+const pitch = m => 440 * 2 ** ((m - 69) / 12);
+const beats = [];
+let audio = null, echo = null, at = 0, note = 0, step = 0;
 function wake() {
   try { audio ??= new AudioContext(); audio.resume().catch(() => {}); } catch { audio = null; }
 }
@@ -408,14 +430,30 @@ function tone(f, len, type = 'square', vol = .05, when = 0) {
   g.gain.setValueAtTime(vol, t);
   g.gain.exponentialRampToValueAtTime(.0005, t + len);
   o.connect(g).connect(audio.destination);
+  if (effects) {
+    if (!echo) { // 残響
+      echo = audio.createDelay(); echo.delayTime.value = .3;
+      const back = audio.createGain(); back.gain.value = .38;
+      echo.connect(back).connect(echo); back.connect(audio.destination);
+    }
+    g.connect(echo);
+  }
   o.start(t); o.stop(t + len);
+  return o;
 }
+const chime = x => tone(pitch(SCALE[Math.max(0, Math.min(14, x))]), .35, 'sine', .07); // 操作音が曲の音階で鳴る
 function music() {
   if (!audio || muted || S.mode !== 'play') { at = 0; return; }
   if (at < audio.currentTime) at = audio.currentTime + .05;
   while (at < audio.currentTime + .15) {
     const [m, n] = SONG[note], len = n * .2;
-    if (m) tone(440 * 2 ** ((m - 69) / 12), len * .95, 'square', .022, at);
+    if (m) tone(pitch(m), len * (effects ? 1.5 : .95), effects ? 'triangle' : 'square', effects ? .06 : .022, at);
+    for (let i = 0; i < n; i++, step = (step + 1) % 192) if (effects) {
+      const w = at + i * .2, root = ROOTS[step >> 3];
+      tone(pitch(root + (step % 2 ? 12 : 0)), .22, 'triangle', .09, w);
+      if (step % 2 === 0) tone(130, .16, 'sine', .16, w)?.frequency.exponentialRampToValueAtTime(42, w + .12);
+      if (step % 4 === 0) beats.push(w);
+    }
     at += len;
     note = (note + 1) % SONG.length;
   }
@@ -424,6 +462,7 @@ function music() {
 /* 描画 */
 const colours = () => { const p = PALETTES[S.level % 10]; return ['', '#fff', p[1], p[2], p[0]]; };
 function block(c, x, y, s, t, col) {
+  if (effects) return crystal(c, x, y, s, t, col);
   const g = Math.max(1, s / 16), a = x + g / 2, b = y + g / 2, w = s - g, e = w * .14;
   c.fillStyle = col[t]; c.fillRect(a, b, w, w);
   c.fillStyle = '#ffffff73'; c.fillRect(a, b, w, e); c.fillRect(a, b, e, w);
@@ -459,9 +498,9 @@ function draw() {
   if (S.piece) for (const [x, y] of cells(S.piece)) block(c, x * s, y * s, s, TONE[S.piece.t], col);
   // ゲームオーバーの幕が上から下りる
   const rows = S.mode === 'over' ? H : S.mode === 'curtain' ? Math.floor(S.wait / 4) : 0;
-  c.fillStyle = '#000';
+  c.fillStyle = effects ? '#000000b8' : '#000';
   c.fillRect(0, 0, w, rows * s);
-  for (let y = 0; y < rows; y++) [2, 1, 3].forEach((t, i) => { c.fillStyle = col[t]; c.fillRect(0, (y + i * .3) * s, w, s * .3); });
+  if (!effects) for (let y = 0; y < rows; y++) [2, 1, 3].forEach((t, i) => { c.fillStyle = col[t]; c.fillRect(0, (y + i * .3) * s, w, s * .3); });
 }
 $('stats').innerHTML = SHAPES.map((_, i) => `<div><canvas class="mini" role="img" aria-label="${'TJZOSLI'[i]}"></canvas><span></span></div>`).join('');
 function render() {
@@ -488,17 +527,195 @@ function render() {
   $('again').hidden = m !== 'pause';
   $('pause').textContent = t(m === 'pause' ? '再開' : '一時停止');
   $('pause').disabled = m !== 'play' && m !== 'pause';
+  document.documentElement.classList.toggle('fx', effects);
+  $('effects').textContent = t(effects ? '演出 オン' : '演出 オフ');
   $('sound').textContent = t(muted ? '音 オフ' : '音 オン');
+}
+
+/* 演出モード。ルールには触れず、プレイに合わせて背景・粒子・音を動かす */
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const MAX = matchMedia('(pointer: coarse)').matches ? 900 : 2400;
+const FRAG = `precision highp float;
+uniform vec2 R;uniform float T,P,K,H,Q,X,Y,M;uniform vec3 A,B,G;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*n(p);p=p*2.03+17.;a*=.5;}return v;}
+vec3 stars(vec2 p,float v){vec3 c=vec3(0);for(int i=0;i<6;i++){float z=fract(float(i)/6.+T*v);vec2 u=p*mix(11.,1.,z)+float(i)*31.;vec2 g=floor(u);float r=h(g);float d=length(fract(u)-.5-.35*vec2(r-.5,h(g+7.)-.5));c+=mix(A,vec3(1),r)*smoothstep(.09,0.,d)*step(.55,r)*z*(1.-z)*4.;}return c;}
+vec3 aurora(vec2 p){vec3 c=G*.14+stars(p,.008)*.7;for(int i=0;i<3;i++){float f=float(i),y=p.y+.55-.42*f+.9*(fbm(vec2(p.x*1.1+f*4.,T*.1+f))-.5);float s=exp(-abs(y)*(y>0.?2.6:14.));c+=mix(A,B,f*.5)*s*(.25+.75*n(vec2(p.x*13.+f*9.,T*.6)))*.75;}return c;}
+vec3 warp(vec2 p){float f=fbm(p*1.5+T*.05);float g=fbm(p*1.8+f*2.2-T*.04);return mix(G*.15,A,g*g*f*1.8)+B*pow(g,4.)*1.6+stars(p,.07)*1.4;}
+vec3 bloom(vec2 p){float r=length(p),a=atan(p.y,p.x);vec3 c=G*.12+stars(p,.015)*.6;for(int i=0;i<6;i++){float f=float(i),s=mod(f,2.)*2.-1.;float q=abs(r-.3-.28*f-.04*P-.09*cos(a*(6.+f*2.)+s*T*.35));c+=mix(A,B,f/5.)*(.014/(q+.012))*.5;}return c;}
+vec3 ocean(vec2 p){vec3 c=G*.12+mix(A,B,.3)*exp(-abs(p.y)*5.)*.5;vec2 m=p-vec2(1.15,.5);c+=mix(B,vec3(1),.5)*(smoothstep(.27,.26,length(m))*.75+.05/(length(m)+.08));if(p.y<0.){float z=.4/(.03-p.y);vec2 u=vec2(p.x*z*5.,z*5.+T*1.2);float w=n(u*.22+T*.3);float d=length(fract(u)-.5);c+=mix(A,B,w)*smoothstep(.42,.05,d)*(.3+w*1.5)*exp(-z*.22);}else c+=stars(p,.005);return c;}
+vec3 scene(float i,vec2 p){if(i<.5)return aurora(p);if(i<1.5)return warp(p);if(i<2.5)return bloom(p);return ocean(p);}
+void main(){vec2 p=(gl_FragCoord.xy*2.-R)/R.y;float r=length(p),s=(r-H*1.7)*5.,w=exp(-s*s)*Q;p-=p/(r+.01)*w*.16;
+vec3 c=scene(Y,p);if(M<1.)c=mix(scene(X,p),c,M);
+c*=.72+.22*P+.5*K;c+=mix(A,B,.5)*w*.55;gl_FragColor=vec4(1.-exp(-c*1.15),1);}`;
+const FX = { gl: null, u: {}, tried: false, time: 0, pulse: 0, kick: 0, ring: 9, power: 0, from: 0, to: 0, mix: 1, rgb: null, drop: 0, beat: 0, parts: [], rings: [], words: [] };
+function scenery() { // 背景用のWebGL。使えない環境では静止した背景のまま
+  if (FX.tried) return;
+  FX.tried = true;
+  const gl = $('sky').getContext('webgl', { alpha: false, antialias: false });
+  if (!gl) return;
+  const p = gl.createProgram();
+  for (const [type, src] of [[gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}'], [gl.FRAGMENT_SHADER, FRAG]]) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(p, s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(s));
+  }
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return;
+  gl.useProgram(p);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(gl.getAttribLocation(p, 'a'), 2, gl.FLOAT, false, 0, 0);
+  for (const k of 'RTPKHQXYMABG') FX.u[k] = gl.getUniformLocation(p, k);
+  FX.gl = gl;
+}
+const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255);
+const glow = t => colours()[t === 1 ? 2 : t];
+const spot = (x, y) => { const r = $('board').getBoundingClientRect(), s = r.width / W; return [r.left + (x + .5) * s, r.top + (y + .5) * s, s]; };
+function burst(x, y, colour, n, speed) {
+  if (calm.matches) n = Math.ceil(n / 4);
+  for (let i = 0; i < n && FX.parts.length < MAX; i++) {
+    const a = Math.random() * 6.283, v = speed * (.2 + Math.random());
+    FX.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, age: 0, life: .5 + Math.random() * 1.3, size: 3 + Math.random() * 9, colour, seed: Math.random() * 6.283 });
+  }
+}
+function fxMove(n) { if (effects) FX.kick = Math.min(.6, FX.kick + n); }
+function fxLock(c, t) {
+  if (!effects) return;
+  for (const [x, y] of c) if (y >= 0) burst(...spot(x, y + .4).slice(0, 2), glow(t), 5, 130);
+  FX.drop = 5;
+  fxMove(.12);
+}
+function fxClear(n) {
+  if (!effects) return;
+  FX.ring = 0;
+  FX.power = [0, .3, .45, .65, 1.2][n];
+  const [x, y] = spot(4.5, S.clearing.reduce((a, b) => a + b) / n);
+  for (let i = 0; i < n; i++) FX.rings.push({ x, y, age: -i * .09, colour: glow(i % 2 ? 3 : 2), big: n === 4 ? 1.6 : 1 });
+  if (n === 4) { FX.words.push({ s: 'TETRIS', age: 0 }); FX.drop = 14; FX.kick = .6; }
+}
+function fxWipe() { // 消えるマスがそのまま光の粒になる
+  if (!effects) return;
+  for (const y of S.clearing) for (const x of [5 - S.wipe, 4 + S.wipe]) burst(...spot(x, y).slice(0, 2), glow(S.board[y * W + x]), S.clearing.length === 4 ? 26 : 16, S.clearing.length === 4 ? 420 : 240);
+}
+function fxLevel() {
+  if (!effects) return;
+  FX.ring = 0; FX.power = .9;
+  FX.words.push({ s: `LEVEL ${S.level}`, age: 0 });
+}
+function fxCurtain(y) {
+  if (effects) for (let x = 0; x < W; x++) if (S.board[y * W + x]) burst(...spot(x, y).slice(0, 2), glow(S.board[y * W + x]), 5, 90);
+}
+const sprites = new Map();
+function sprite(key, size, paint) {
+  let im = sprites.get(key);
+  if (!im) {
+    if (sprites.size > 120) sprites.clear();
+    im = document.createElement('canvas');
+    im.width = im.height = size;
+    paint(im.getContext('2d'));
+    sprites.set(key, im);
+  }
+  return im;
+}
+function crystal(c, x, y, s, t, col) {
+  const n = Math.ceil(s), p = Math.ceil(n * .3), hue = t === 1 ? col[2] : col[t];
+  c.drawImage(sprite([t, n, hue].join(), n + 2 * p, g => {
+    const f = g.createLinearGradient(p, p, p + n, p + n);
+    f.addColorStop(0, '#fff'); f.addColorStop(.3, hue); f.addColorStop(1, hue);
+    g.shadowColor = hue; g.shadowBlur = p;
+    g.fillStyle = f; g.fillRect(p + 1, p + 1, n - 2, n - 2);
+    g.shadowBlur = 0;
+    g.fillStyle = t === 1 ? '#ffffffe0' : '#00000040';
+    if (t === 3) { g.beginPath(); g.moveTo(p + n * .15, p + n * .85); g.lineTo(p + n * .85, p + n * .85); g.lineTo(p + n * .85, p + n * .15); g.fill(); }
+    else g.fillRect(p + n * .24, p + n * .24, n * .52, n * .52);
+    g.strokeStyle = '#ffffffb0'; g.lineWidth = Math.max(1, n / 18); g.strokeRect(p + 1.5, p + 1.5, n - 3, n - 3);
+  }), x - p * s / n, y - p * s / n, s + 2 * p * s / n, s + 2 * p * s / n);
+}
+function fxFrame(dt) {
+  const well = $('board').parentNode;
+  if (!effects) return;
+  scenery();
+  const still = calm.matches, fade = (v, k) => v * Math.exp(-dt * k);
+  // 拍に合わせた脈動。音が出ているときは曲、消音中は時計に合わせる
+  let hit = false;
+  if (audio && !muted && S.mode === 'play') while (beats.length && beats[0] <= audio.currentTime) { beats.shift(); hit = true; }
+  else if ((FX.beat += dt) > .8) { FX.beat = 0; hit = true; }
+  FX.pulse = hit && !still ? 1 : fade(FX.pulse, 4);
+  FX.kick = fade(FX.kick, 1.6); FX.drop = fade(FX.drop, 11);
+  FX.ring += dt;
+  FX.time += dt * (still ? .15 : 1 + S.level * .05 + FX.kick * 2);
+  well.style.transform = !still && FX.drop > .1 ? `translateY(${FX.drop.toFixed(2)}px)` : '';
+  if (S.level % 4 !== FX.to) { FX.from = FX.to; FX.to = S.level % 4; FX.mix = 0; }
+  FX.mix = Math.min(1, FX.mix + dt * .7);
+  const gl = FX.gl, want = [2, 3, 4].map(i => rgb(colours()[i]));
+  FX.rgb = FX.rgb ? FX.rgb.map((c, i) => c.map((v, j) => v + (want[i][j] - v) * Math.min(1, dt * 2))) : want;
+  if (gl) {
+    const cv = gl.canvas, q = Math.min(.75, 1100 / Math.max(innerWidth, innerHeight)), w = Math.max(1, Math.round(innerWidth * q)), h = Math.max(1, Math.round(innerHeight * q));
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); }
+    gl.uniform2f(FX.u.R, w, h);
+    const v = { T: FX.time, P: FX.pulse, K: FX.kick, H: FX.ring, Q: still ? 0 : FX.power * Math.exp(-FX.ring * 1.6), X: FX.from, Y: FX.to, M: FX.mix };
+    for (const k in v) gl.uniform1f(FX.u[k], v[k]);
+    ['A', 'B', 'G'].forEach((k, i) => gl.uniform3fv(FX.u[k], FX.rgb[i]));
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  // 手前の粒子・輪・文字
+  const [c, w, h] = fit($('sparks')), k = w / innerWidth, b = well.getBoundingClientRect();
+  c.setTransform(k, 0, 0, k, 0, 0);
+  c.globalCompositeOperation = 'lighter';
+  c.strokeStyle = colours()[2]; c.lineWidth = 8; c.globalAlpha = .12 + FX.pulse * .3;
+  c.strokeRect(b.left - 5, b.top - 5, b.width + 10, b.height + 10);
+  if (S.repeat && S.piece) for (const [x, y] of cells(S.piece)) if (y >= 0 && Math.random() < .3) burst(...spot(x, y - .5).slice(0, 2), glow(TONE[S.piece.t]), 1, 25);
+  if (Math.random() < dt * 14) burst(Math.random() * innerWidth, innerHeight * (.4 + Math.random() * .6), glow(Math.random() < .5 ? 2 : 3), 1, 20);
+  FX.parts = FX.parts.filter(p => (p.age += dt) < p.life);
+  for (const p of FX.parts) {
+    p.vx = fade(p.vx, 1.9) + Math.sin(p.seed + p.age * 4) * 90 * dt;
+    p.vy = fade(p.vy, 1.9) - 70 * dt;
+    p.x += p.vx * dt; p.y += p.vy * dt;
+    const r = p.size * (1 - p.age / p.life * .6);
+    c.globalAlpha = 1 - p.age / p.life;
+    c.drawImage(sprite(p.colour, 32, g => {
+      const f = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+      f.addColorStop(0, '#fff'); f.addColorStop(.25, p.colour); f.addColorStop(1, p.colour + '00');
+      g.fillStyle = f; g.fillRect(0, 0, 32, 32);
+    }), p.x - r, p.y - r, r * 2, r * 2);
+  }
+  FX.rings = FX.rings.filter(r => (r.age += dt) < 1);
+  for (const r of FX.rings) if (r.age > 0 && !still) {
+    c.globalAlpha = .7 * (1 - r.age) ** 2; c.strokeStyle = r.colour; c.lineWidth = 1 + 6 * (1 - r.age) ** 2;
+    c.beginPath(); c.arc(r.x, r.y, (1 - (1 - r.age) ** 3) * b.height * .6 * r.big, 0, 6.283); c.stroke();
+  }
+  c.globalCompositeOperation = 'source-over';
+  FX.words = FX.words.filter(o => (o.age += dt) < 1.2);
+  FX.words.forEach((o, i) => {
+    const z = b.width / (o.s.length + 1) * (still ? 1 : 1 + .25 * Math.exp(-o.age * 9));
+    c.globalAlpha = Math.min(1, (1.2 - o.age) * 2);
+    c.font = `${z}px "Press Start 2P", monospace`; c.textAlign = 'center'; c.lineWidth = z / 5; c.lineJoin = 'round';
+    const x = b.left + b.width / 2, y = b.top + b.height * .36 + i * z * 1.8;
+    c.strokeStyle = colours()[4]; c.strokeText(o.s, x, y); c.fillStyle = '#fff'; c.fillText(o.s, x, y);
+  });
+  c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1;
+}
+function toggleEffects() {
+  effects = !effects;
+  store.set('effects', effects);
+  FX.parts = []; FX.rings = []; FX.words = []; beats.length = 0;
+  $('board').parentNode.style.transform = '';
+  render();
 }
 
 /* 60fps固定で進め、画面のリフレッシュレートに左右されないようにする */
 let last = 0, debt = 0;
 function frame(now) {
+  const dt = Math.min(now - last, 100) / 1000;
   debt = Math.min(debt + now - last, 100);
   last = now;
   while (debt >= 1000 / FPS) { debt -= 1000 / FPS; tick(); }
   music();
   draw();
+  fxFrame(dt);
   requestAnimationFrame(frame);
 }
 function start(data) {
