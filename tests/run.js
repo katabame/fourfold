@@ -32,6 +32,7 @@ S.piece=null;S.wait=10;lift('left');press('right');T(9);ok('待ち中は溜め�
 set(0,0,5,5);press('down');T(1);T(2);ok('速い落下1段目',S.piece.y===6,S.piece.y);T(2);ok('2F毎',S.piece.y===7);press('left');T(1);ok('下中は横移動不可',S.piece.x===5);lift('left');lift('down');T(1);
 S.board.fill(0);S.score=0;set(6,0,5,15);press('down');let n=0;while(S.piece&&n++<99)tick();ok('落下点4',S.score===4,S.score);ok('最下段待ち10',S.wait===10);lift('down');T(10);
 ok('固定後は押し直し',S.piece&&!S.repeat);
+for(const [r,y,w] of [[0,17,12],[2,19,10],[0,18,10],[0,14,12],[0,13,14]]){S.board.fill(0);set(0,r,5,y);lock();ok(`待ちは回転の中心の段で決まる T向き${r} 中心${y}段目→${w}F`,S.wait===w,S.wait);}S.piece=null;S.wait=0;T(1);
 S.board.fill(0);for(let y=16;y<20;y++)for(let x=0;x<9;x++)S.board[y*W+x]=2;S.board[150]=3;S.score=0;S.lines=8;S.goal=10;S.level=0;set(6,1,9,18);lock();n=0;while(S.clearing.length&&n++<99)tick();ok('消去17-20F',n>=17&&n<=20,n);ok('消去後レベルで2400',S.score===2400&&S.level===1&&S.lines===12,S.score);ok('段が落ちる',S.board[190]===3&&S.board.filter(Boolean).length===1);
 for(const [s,g] of [[0,10],[5,60],[9,100],[12,100],[16,110],[18,130],[19,140]])ok('初回昇格'+s,fresh(s).goal===g);
 S.score=999990;addScore(50);ok('カンスト',S.score===999999);

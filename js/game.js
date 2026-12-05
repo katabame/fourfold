@@ -77,7 +77,9 @@ export function lock() {
     render();
     return;
   }
-  const c = cells(S.piece), low = H - 1 - Math.max(...c.map(p => p[1]));
+  // 次が出るまでの待ちは、一番下のマスではなく回転の中心の段で決まる。
+  // NES版は中心の2段上から下を描き直し終えてから次を出す(updatePlayfield、playState_checkForCompletedRows)
+  const c = cells(S.piece), low = H - 1 - S.piece.y;
   for (const [x, y] of c) if (y >= 0) S.board[y * W + x] = TONE[S.piece.t];
   fxLock(c, TONE[S.piece.t]);
   if (S.soft > 1) addScore(S.soft - 1);
