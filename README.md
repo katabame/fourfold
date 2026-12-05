@@ -1,7 +1,7 @@
 # フォーフォールド (Fourfold)
 
 ブラウザで遊べる、ファミコン世代の操作感を再現した落ち物パズルです。
-https://tetris.kataba.me で公開しています。
+https://fourfold.kataba.me で公開しています。
 
 ## 手元で動かす
 
