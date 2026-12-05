@@ -66,7 +66,8 @@ clearSeedError();S.mode='ready';$('lang').click();ok('日本語に戻る',docume
 }catch(e){out.push('FAIL '+e.stack)}
 try{settings.lang='ja';settings.effects=false;$('seed').value='123456';const sim=()=>{S.mode='ready';S.start=9;begin();let n=0,k=0;while(S.mode==='play'&&n++<40000){if(n%7===0)press(['left','right','cw','ccw'][(k=k*5+3)%4]);if(n%7===3){lift('left');lift('right')}tick();if(settings.effects&&n%10===0)fxFrame(.016)}T(80);return [n,S.score,S.lines,S.board.join('')].join()};
 const a=sim();toggleEffects();const b=sim();ok('演出中もルールと結果が同一',a===b,a.slice(0,12));
-S.mode='play';S.board.fill(0);for(let y=16;y<20;y++)for(let x=0;x<9;x++)S.board[y*W+x]=2;set(6,1,9,18);lock();T(60);fxFrame(.016);ok('演出中の4行消し',FX.parts.length>50&&FX.parts.length<=MAX&&FX.words.length>0,FX.parts.length);toggleEffects();ok('演出オフで停止',!FX.parts.length&&!document.documentElement.classList.contains('fx'));}catch(e){out.push('FAIL '+e.stack)}
+S.mode='play';S.board.fill(0);for(let y=16;y<20;y++)for(let x=0;x<9;x++)S.board[y*W+x]=2;set(6,1,9,18);lock();T(60);fxFrame(.016);ok('演出中の4行消し',FX.parts.length>50&&FX.parts.length<=MAX&&FX.words.length>0,FX.parts.length);{const r=Math.random;Math.random=()=>.1;FX.parts=[];S.mode='over';S.repeat=1;set(0,0,5,1);S.repeat=1;for(let i=0;i<30;i++)fxFrame(.001);Math.random=r;ok('ゲームオーバー後に落下の残光が残らない',!FX.parts.length,FX.parts.length);}
+toggleEffects();ok('演出オフで停止',!FX.parts.length&&!document.documentElement.classList.contains('fx'));}catch(e){out.push('FAIL '+e.stack)}
 
 
 stage.hidden = true;

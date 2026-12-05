@@ -123,7 +123,8 @@ function sparks(dt, b, still, fade) {
   c.globalCompositeOperation = 'lighter';
   c.strokeStyle = colours()[2]; c.lineWidth = 8; c.globalAlpha = .12 + FX.pulse * .3;
   c.strokeRect(b.left - 5, b.top - 5, b.width + 10, b.height + 10);
-  if (S.repeat && S.piece) for (const [x, y] of cells(S.piece)) if (y >= 0 && Math.random() < .3) burst(spot(x, y - .5), glow(TONE[S.piece.t]), 1, 25);
+  // 速く落としている間の残光。下を押したまま終わっても、幕の後に残らないようプレイ中に限る
+  if (S.mode === 'play' && S.repeat && S.piece) for (const [x, y] of cells(S.piece)) if (y >= 0 && Math.random() < .3) burst(spot(x, y - .5), glow(TONE[S.piece.t]), 1, 25);
   if (Math.random() < dt * 14) burst([Math.random() * innerWidth, innerHeight * (.4 + Math.random() * .6)], glow(Math.random() < .5 ? 2 : 3), 1, 20);
   FX.parts = FX.parts.filter(p => (p.age += dt) < p.life);
   for (const p of FX.parts) {
