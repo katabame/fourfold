@@ -21,6 +21,7 @@ python3 -m http.server 8000
 | ファイル | 内容 |
 |---|---|
 | `index.html` | 画面の部品 |
+| `favicon.svg`、`apple-touch-icon.png` | タブとホーム画面のアイコン |
 | `css/style.css` | 見た目。PC、タッチ端末、スマホ幅、演出モード |
 | `js/main.js` | 起動とメインループ(60.0988fps固定) |
 | `js/game.js` | ゲームの状態と進行。移動、落下、ライン消去、得点、レベル |
