@@ -1,0 +1,57 @@
+// キーボード、画面のボタン、タッチ操作
+import { $ } from './util.js';
+import { settings, save } from './settings.js';
+import { S, press, lift, pause, go, begin, setStart, clearSeedError } from './game.js';
+import { wake } from './audio.js';
+import { toggleEffects } from './fx.js';
+import { toggleLang } from './i18n.js';
+import { render } from './ui.js';
+
+const KEYS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowDown: 'down', ArrowUp: 'cw', KeyX: 'cw', KeyZ: 'ccw' };
+
+function mute() {
+  settings.muted = !settings.muted;
+  save('muted');
+  if (!settings.muted) wake();
+  render();
+}
+
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target.id === 'seed') { // 入力中はゲームのキー操作を止める
+    if (e.key === 'Enter' && !e.isComposing && !e.repeat) { e.preventDefault(); go(); }
+    return;
+  }
+  const k = KEYS[e.code], onButton = e.target.closest?.('button');
+  if (S.mode !== 'play' && onButton && (e.code === 'Space' || e.code === 'Enter')) return;
+  if (k || e.code === 'Enter' || e.code === 'Space') e.preventDefault();
+  if (e.repeat) return;
+  if (e.code === 'KeyP' || e.code === 'Escape') pause();
+  else if (e.code === 'KeyM') mute();
+  else if (e.code === 'KeyE') toggleEffects();
+  else if (S.mode === 'play') press(k);
+  else if (e.code === 'Enter') go();
+  else if (k === 'left' || k === 'right') setStart(k === 'left' ? -1 : 1);
+});
+addEventListener('keyup', e => lift(KEYS[e.code]));
+
+// タッチ用の十字ボタン。押している間を held として扱う
+for (const b of $('pad').children) {
+  b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); press(b.dataset.k); });
+  for (const type of ['pointerup', 'pointercancel']) b.addEventListener(type, () => lift(b.dataset.k));
+  b.addEventListener('contextmenu', e => e.preventDefault());
+}
+
+$('seed').oninput = clearSeedError;
+$('effects').onclick = toggleEffects;
+$('lang').onclick = () => { toggleLang(); render(); };
+$('go').onclick = go;
+$('again').onclick = begin;
+$('minus').onclick = () => setStart(-1);
+$('plus').onclick = () => setStart(1);
+$('pause').onclick = () => pause();
+$('sound').onclick = () => { mute(); if (S.mode === 'play') $('sound').blur(); };
+
+// 別の窓やタブに移ったら一時停止する
+addEventListener('blur', () => pause(true));
+document.addEventListener('visibilitychange', () => document.hidden && pause(true));

@@ -1,0 +1,64 @@
+// ブラウザで tests/index.html を開くと実行する。ゲームの画面部品は ../index.html から読み込む
+const page = new DOMParser().parseFromString(await (await fetch('../index.html')).text(), 'text/html');
+const stage = page.querySelector('.stage');
+const sheet = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '../css/style.css' });
+document.head.append(sheet);
+document.body.append(page.getElementById('sky'), page.getElementById('sparks'), stage);
+
+const { $, store } = await import('../js/util.js');
+const { W } = await import('../js/rules.js');
+const { valid } = await import('../js/seed.js');
+const { settings } = await import('../js/settings.js');
+const game = await import('../js/game.js');
+const { localize } = await import('../js/i18n.js');
+const { render } = await import('../js/ui.js');
+const { FX, MAX, fxFrame, toggleEffects } = await import('../js/fx.js');
+await import('../js/input.js');
+const { fresh, begin, spawn, lock, tick, press, lift, pause, setStart, go, addScore, clearSeedError } = game;
+game.load();
+localize();
+render();
+
+const out = [], ok = (n, v, x = '') => out.push((v ? 'PASS ' : 'FAIL ') + n + ' ' + x);
+const T = n => { while (n--) tick(); };
+// ゲームの状態は game.js が持つので、常に最新の値を見る
+const S = new Proxy({}, { get: (_, k) => game.S[k], set: (_, k, v) => (game.S[k] = v, true) });
+const set = (t, r, x, y) => { S.piece = { t, r, x, y }; S.fall = S.soft = S.repeat = S.hover = 0; };
+try{settings.muted=true;begin();
+T(96);ok('初回静止96',S.piece.y===0);T(1);ok('その後落下',S.piece.y===1);
+S.board.fill(0);set(0,0,5,5);press('left');T(1);ok('1押し1マス',S.piece.x===4);T(15);ok('15F不動',S.piece.x===4);T(1);ok('16Fで連続',S.piece.x===3);T(5);ok('5F不動',S.piece.x===3);T(1);ok('6F毎',S.piece.x===2);T(12);ok('壁で溜め満タン',game.das===16,game.das);
+S.piece=null;S.wait=10;lift('left');press('right');T(9);ok('待ち中は溜め保持',game.das===16,game.das);T(1);ok('出現',!!S.piece);set(0,0,5,5);T(1);ok('溜め引き継ぎ',S.piece.x===6);lift('right');
+set(0,0,5,5);press('down');T(1);T(2);ok('速い落下1段目',S.piece.y===6,S.piece.y);T(2);ok('2F毎',S.piece.y===7);press('left');T(1);ok('下中は横移動不可',S.piece.x===5);lift('left');lift('down');T(1);
+S.board.fill(0);S.score=0;set(6,0,5,15);press('down');let n=0;while(S.piece&&n++<99)tick();ok('落下点4',S.score===4,S.score);ok('最下段待ち10',S.wait===10);lift('down');T(10);
+ok('固定後は押し直し',S.piece&&!S.repeat);
+S.board.fill(0);for(let y=16;y<20;y++)for(let x=0;x<9;x++)S.board[y*W+x]=2;S.board[150]=3;S.score=0;S.lines=8;S.goal=10;S.level=0;set(6,1,9,18);lock();n=0;while(S.clearing.length&&n++<99)tick();ok('消去17-20F',n>=17&&n<=20,n);ok('消去後レベルで2400',S.score===2400&&S.level===1&&S.lines===12,S.score);ok('段が落ちる',S.board[190]===3&&S.board.filter(Boolean).length===1);
+for(const [s,g] of [[0,10],[5,60],[9,100],[12,100],[16,110],[18,130],[19,140]])ok('初回昇格'+s,fresh(s).goal===g);
+S.score=999990;addScore(50);ok('カンスト',S.score===999999);
+set(0,0,5,5);const b=S.piece.y;dispatchEvent(new KeyboardEvent('keydown',{code:'Space'}));T(1);ok('Space無効',S.piece.y===b);
+for(let t=0;t<7;t++){set(t,0,5,8);press('cw');T(1);const m=S.piece.r;press('ccw');T(1);ok('回転'+t,S.piece.r===0&&(t===3||m===1))}
+pause();const y=S.piece.y;T(200);ok('一時停止',S.piece.y===y&&S.mode==='pause');pause();
+S.level=29;n=0;while(S.mode==='play'&&n++<90000)tick();ok('幕',S.mode==='curtain');T(80);ok('ゲームオーバー',S.mode==='over');setStart(99);go();ok('レベル19開始',S.mode==='play'&&S.level===19&&S.score===0);
+
+const seq=(s,slow,n=200)=>{$('seed').value=s;S.mode='ready';begin();let a='';for(let i=0;i<n;i++){a+='TJZOSLI'[S.piece.t];if(slow){S.piece.x=3+i%3;press('cw');T(i%5)}S.board.fill(0);S.mode='play';spawn()}return a};
+for(const [s,e] of [["101010", "ZJOTLTZJLZJSZISIJOLITJSILZJILITSISZOITIZSZJLLTIOZJZSZISIJZTIZJTSOJSJISJOOTSJTOTZSZTZSLTZTOTSIZJZIJIL"], ["123456", "ZTZIJIJOZTSOSZJZOSLIOIJIJSTZSTTJISSTOIZJITJOZJITSOSZSJLTISJOITTLSLJTZTZOZSLJTJZSLTSOTLOJLSJSJTJILOJS"], ["87AB12", "OZIJSOTZSJTSTJZLOLJOJISOZOIOZJITILSSJZLOIJSTITLSOJILTSOOLZOOIJOZLTLSISIJIJTOLSIJILSLOLJLTOSOSLOIZSIS"], ["133702", "OJSTZSIOLSIJTSZILJZJJLZLISISJTLZTSZTJOJOSJSZLITJOIOTITILTOSTJSZTSOOIOJSIITLJOZSIOJOTZTLJLIOJLITSSLSLIJIIOLOISLZJLIJJTIZIJOJISLTIJTOTZIOILSTTLTZIZJSOLOZOZOLOTZTZOTZOSIOTJJTSIZSOLTOLIZSOZOTZISLJTSZLOISO"]])for(const slow of [0,1])ok('TetrisGYM公式 '+s+' '+e.length+'手'+(slow?' 操作あり':''),seq(s,slow,e.length)===e);
+ok('表記ゆれ',seq('87ab12')===seq('８７ＡＢ１２'));ok('空欄は毎回別',seq('')!==seq('')&&valid(S.seed),S.seed);
+const q=seq('');ok('表示シードで再現',seq(S.seed)===q);
+for(const b of ['12345','GGGGGG','0000FF','000155']){S.mode='ready';$('seed').value=b;begin();ok('不正シード拒否 '+b,S.mode==='ready'&&!$('used').hidden,$('used').textContent)}
+$('seed').value='123456';$('seed').dispatchEvent(new KeyboardEvent('keydown',{code:'Enter',key:'Enter',bubbles:true}));ok('Enterで開始',S.mode==='play'&&S.seed==='123456');
+
+const jp=()=>{const o=[];const w=document.createTreeWalker(document.querySelector('.stage'),4);while(w.nextNode())o.push(w.currentNode.data);document.querySelectorAll('.stage *').forEach(e=>['aria-label','title','placeholder'].forEach(a=>o.push(e.getAttribute(a)||'')));return o.filter(s=>/[ぁ-んァ-ヶ一-龠]/.test(s)&&!/^日本/.test(s))};
+const ja0=(()=>{settings.lang='ja';localize();S.mode='ready';render();return document.querySelector('.stage').innerText})();
+$('lang').click();for(const m of ['ready','play','pause','over']){S.mode=m;S.record=true;render();ok('英語に日本語残りなし '+m,!jp().length,jp().join('/'))}
+for(const b of ['12','0000FF']){S.mode='ready';$('seed').value=b;begin();ok('英語エラー',!jp().length,$('used').textContent)}
+clearSeedError();S.mode='ready';$('lang').click();ok('日本語に戻る',document.querySelector('.stage').innerText===ja0&&store.get('lang','')==='ja');
+}catch(e){out.push('FAIL '+e.stack)}
+try{settings.lang='ja';settings.effects=false;$('seed').value='123456';const sim=()=>{S.mode='ready';S.start=9;begin();let n=0,k=0;while(S.mode==='play'&&n++<40000){if(n%7===0)press(['left','right','cw','ccw'][(k=k*5+3)%4]);if(n%7===3){lift('left');lift('right')}tick();if(settings.effects&&n%10===0)fxFrame(.016)}T(80);return [n,S.score,S.lines,S.board.join('')].join()};
+const a=sim();toggleEffects();const b=sim();ok('演出中もルールと結果が同一',a===b,a.slice(0,12));
+S.mode='play';S.board.fill(0);for(let y=16;y<20;y++)for(let x=0;x<9;x++)S.board[y*W+x]=2;set(6,1,9,18);lock();T(60);fxFrame(.016);ok('演出中の4行消し',FX.parts.length>50&&FX.parts.length<=MAX&&FX.words.length>0,FX.parts.length);toggleEffects();ok('演出オフで停止',!FX.parts.length&&!document.documentElement.classList.contains('fx'));}catch(e){out.push('FAIL '+e.stack)}
+
+
+stage.hidden = true;
+const fails = out.filter(s => s.startsWith('FAIL')).length;
+$('status')?.remove();
+document.title = `${fails ? '失敗' : '成功'} ${out.length - fails}/${out.length}`;
+document.body.insertAdjacentHTML('afterbegin', `<h1>${document.title}</h1><pre>${out.map(s => `<span class="${s.slice(0, 4)}">${s.replace(/[&<>]/g, c => `&#${c.charCodeAt(0)};`)}</span>`).join('\n')}</pre>`);

@@ -1,0 +1,87 @@
+/* VOICE 大会中継
+   IDEA CTWC(Classic Tetris World Championship)の中継画面
+   PICTURE 舞台照明の中に浮かぶ盤面
+   COLOUR 黒い舞台、白い数字。枠と照明はレベルの色に染まる
+   TYPE Press Start 2P(数字)+ DotGothic16
+   LAYOUT PCは 得点|盤|次と試合統計、スマホは 盤|得点と統計 の下に操作ボタン */
+:root{color-scheme:dark;--ground:#1c4fa8;--edge:#0058f8;--paper:#fff;--ink:#000}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(ellipse 75% 80% at 50% 42%,color-mix(in srgb,var(--ground) 62%,#07070c),#07070c) #07070c;color:var(--paper);font:400 16px/1.4 DotGothic16,"Hiragino Sans","Noto Sans JP",sans-serif}
+.stage{height:100%;container-type:size;overflow:auto}
+.machine{--side:164px;--cell:min(40px,(100cqh - 44px)/20,(100cqw - 2*var(--side) - 76px)/10);min-height:100%;padding:16px;display:grid;grid-template:"l well r" auto/var(--side) auto var(--side);gap:16px;place-content:center}
+.l{grid-area:l}
+.r{grid-area:r}
+.l,.r{display:flex;flex-direction:column;gap:12px}
+h1{font-size:24px;font-weight:400;line-height:1.15;margin:0}
+h1 span{display:block;white-space:nowrap}
+dl{margin:0;display:grid;gap:8px}
+dl div,.next,.stats{background:var(--ink);border:2px solid var(--edge);padding:6px 10px}
+dt,.cap{font-size:15px;line-height:1.3}
+dd{margin:0}
+.num{font-family:"Press Start 2P",monospace;font-size:22px;line-height:1.3;white-space:nowrap}
+.match{gap:0;background:var(--ink);border:2px solid var(--edge);padding:4px 10px}
+.match div{display:flex;justify-content:space-between;align-items:center;border:0;padding:4px 0}
+.match .num{font-size:14px}
+.num.hot{color:#ff5a4a}
+.keys{margin:auto 0 0;padding:0;list-style:none;font-size:14px}
+.keys li{display:flex;justify-content:space-between;white-space:nowrap}
+.keys b{font-weight:400}
+.well{grid-area:well;position:relative;border:6px solid var(--paper);outline:3px solid var(--edge);background:var(--ink);width:calc(var(--cell)*10 + 12px);height:calc(var(--cell)*20 + 12px)}
+#board{display:block;width:100%;height:100%}
+.panel{position:absolute;inset:4% 5% auto;padding:14px 12px;background:var(--ink);border:3px solid var(--paper);display:grid;gap:10px;text-align:center}
+.panel[hidden],.step[hidden],.seed[hidden],#again[hidden]{display:none}
+.head{font-size:22px;font-weight:400;line-height:1.2;margin:0}
+.panel p{margin:0}
+.top{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:6px;text-align:start}
+.top button{padding:0;font-size:13px;white-space:nowrap}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center}
+.seed{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px}
+.seed input{font:inherit;width:100%;height:44px;padding:0 8px;border:2px solid #8a8a99;border-radius:0;background:#15151d;color:var(--paper)}
+.seed input::placeholder{color:#b4b4c0;opacity:1}
+.seed input:focus{outline:3px solid #fff}
+#used{overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+button{font:inherit;min-height:44px;border:2px solid #8a8a99;border-radius:0;cursor:pointer;background:#15151d;color:var(--paper);touch-action:manipulation}
+button:hover{border-color:#fff}
+button:disabled{opacity:.55;cursor:default;border-color:#8a8a99}
+button:active{transform:translateY(2px)}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.go{background:var(--ground);border-color:#fff;font-size:18px}
+canvas.mini{display:block;width:100%;aspect-ratio:2/1}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 12px}
+.stats div{display:grid;grid-template-columns:36px 1fr;align-items:center;font-size:15px;text-align:right}
+.btns{display:grid;gap:8px;margin-top:auto}
+.pad{grid-area:pad;display:none;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.pad button{min-height:64px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;display:grid;place-items:center}
+.pad svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:3.5;pointer-events:none}
+#sky,#sparks{display:none;position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#sky{z-index:-1}
+#sparks{z-index:5}
+.fx #sky,.fx #sparks{display:block}
+.fx .well{background:#000000a8}
+.fx .l,.fx .r{background:#0000008c;box-shadow:0 0 0 5px #0000008c}
+.fx dl div,.fx .next,.fx .stats,.fx .match{background:#00000080}
+.fx .match div{background:none}
+@media(pointer:coarse){
+.machine{--cell:min(40px,(100cqh - 124px)/20,(100cqw - 2*var(--side) - 76px)/10);grid-template:"l well r" auto "pad pad pad" auto/var(--side) auto var(--side);row-gap:12px}
+.pad{display:grid}
+.keys{display:none}
+}
+@media(max-height:620px){.keys,.stats{display:none}}
+@media(max-width:600px){
+.machine{--side:96px;--cell:min(34px,(100cqh - 112px)/20,(100cqw - var(--side) - 46px)/10);padding:12px;gap:10px;grid-template:"well l" auto "well r" 1fr "pad pad" auto/auto var(--side)}
+.pad{display:grid}
+.l,.r{gap:8px}
+.keys,.stats{display:none}
+h1{font-size:18px}
+dl{gap:4px}
+dl div,.match{border:0;padding:0;background:none}
+.match{gap:4px}
+dt,.cap{font-size:13px}
+.num,.match .num{font-size:15px}
+.match div{display:block;padding:0}
+.match dt{font-size:13px;white-space:nowrap}
+.next{padding:4px 8px}
+.panel{padding:10px 8px;gap:8px}
+.head{font-size:17px}
+}

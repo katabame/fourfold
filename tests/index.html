@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>クラシックテトリスのテスト</title>
+<style>body{font:15px/1.5 monospace;margin:16px;background:#fff;color:#000}.FAIL{color:#c00;font-weight:bold}</style>
+<script>
+// テスト中は本物のハイスコアや設定に触れないよう、保存先をメモリに差し替える
+{
+  const m = new Map();
+  Object.defineProperty(window, 'localStorage', { value: {
+    getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k), clear: () => m.clear(),
+  } });
+}
+</script>
+<script type="module" src="run.js"></script>
+</head>
+<body>
+<p id="status">実行中…</p>
+</body>
+</html>
