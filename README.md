@@ -25,7 +25,7 @@ python3 -m http.server 8000
 | `js/main.js` | 起動とメインループ(60.0988fps固定) |
 | `js/game.js` | ゲームの状態と進行。移動、落下、ライン消去、得点、レベル |
 | `js/rules.js` | ブロックの形、重力、得点、配色などの定数 |
-| `js/seed.js` | TetrisGYM互換のシードとブロックの抽選 |
+| `js/seed.js` | NES版の練習用ROMと互換のシードとブロックの抽選 |
 | `js/input.js` | キーボード、ボタン、タッチ操作 |
 | `js/ui.js` | 得点、統計、開始画面の表示 |
 | `js/draw.js` | 盤面とブロックの描画 |

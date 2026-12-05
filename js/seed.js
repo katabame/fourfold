@@ -1,5 +1,4 @@
-// TetrisGYMのシードモード(SPS)と同じ抽選。シードは16進6桁
-// 参考: https://github.com/kirjavascript/TetrisGYM の src/playstate/spawnnext.asm
+// NES版の練習用ROMで広く使われているシードモード(SPS)と同じ抽選。シードは16進6桁
 export const tidy = s => s.normalize('NFKC').trim().toUpperCase();
 // 0000と0001で始まると乱数が止まる
 export const valid = s => /^[0-9A-F]{6}$/.test(s) && parseInt(s.slice(0, 4), 16) > 1;
@@ -12,7 +11,7 @@ export function seeded(seed) {
   return { reg: n >> 8, count: n & 255, step: ((n >> 4 & 15) || 16) + 3, last: 0 };
 }
 
-// 3バイト目の上位桁を0にしないと、TetrisGYMのv4とv5以降の両方で同じ順番になる
+// 3バイト目の上位桁を0にしないと、その練習用ROMの旧版(v4)と新版(v5以降)の両方で同じ順番になる
 export function randomSeed() {
   const hex = (n, d) => n.toString(16).toUpperCase().padStart(d, '0');
   return hex(2 + Math.floor(Math.random() * 65534), 4) + hex(16 + Math.floor(Math.random() * 240), 2);
