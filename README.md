@@ -41,7 +41,10 @@ python3 -m http.server 8000
 ## 音について
 
 録音した音源や既存の曲は使っていません。効果音もBGMも、Web Audio の発振器でその場で合成しています。
-BGM「Falling Lights」と効果音の音の並びは、このゲームのために作ったものです(`js/audio.js`)。
+- BGM「Falling Lights」: Claude(AnthropicのAI)がこのゲームのために作曲したオリジナル曲です。既存の曲をもとにしていません。
+- 効果音: このゲームのために作った音です。
+
+どちらも `js/audio.js` にあります。
 
 ## 公開
 
