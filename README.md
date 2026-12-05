@@ -38,6 +38,11 @@ python3 -m http.server 8000
 | `tests/` | ブラウザで動かすテスト |
 | `.assetsignore` | Cloudflareで配信しないファイル |
 
+## 音について
+
+録音した音源や既存の曲は使っていません。効果音もBGMも、Web Audio の発振器でその場で合成しています。
+BGM「Falling Lights」と効果音の音の並びは、このゲームのために作ったものです(`js/audio.js`)。
+
 ## 公開
 
 `main` ブランチにプッシュすると、Cloudflare Workers Buildsが自動でデプロイします。
