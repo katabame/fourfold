@@ -18,7 +18,7 @@ let held = { left: false, right: false, down: false }, pressed = {}, dir = 0;
 
 export const fresh = start => ({
   mode: 'ready', seed: '', sps: seeded('898810'), board: [...DEMO].map(Number), piece: null, next: 0,
-  score: 0, lines: 0, level: start, start, stats: Array(7).fill(0), quad: 0, drought: 0, burn: 0,
+  score: 0, lines: 0, level: start, start, stats: Array(7).fill(0), quad: 0, drought: 0, longest: 0, burn: 0,
   clearing: [], wipe: 0, wait: 0, fall: 0, soft: 0, repeat: 0, hover: 96, frame: 0, goal: firstGoal(start), record: false,
 });
 
@@ -54,6 +54,7 @@ export function spawn() {
   S.piece = { t: S.next, r: 0, x: 5, y: 0 };
   S.stats[S.next]++;
   S.drought = S.next === 6 ? 0 : S.drought + 1;
+  S.longest = Math.max(S.longest, S.drought); // このゲームで一番長かったI待ち
   S.next = deal(S.sps);
   S.fall = S.soft = S.repeat = 0;
   render();

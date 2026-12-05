@@ -30,7 +30,7 @@ const fonts = () => Promise.all([
   document.fonts?.load(`24px ${TEXT}`, labels().join('')),
 ]).catch(() => {});
 
-const labels = () => ['フォーフォールド', 'ゲームオーバー', 'スコア', 'ライン', 'レベル', '開始レベル', '4ライン率', '4ライン消し', 'ハイスコア', 'ハイスコア更新！', 'シード'].map(t);
+const labels = () => ['フォーフォールド', 'ゲームオーバー', 'スコア', 'ライン', 'レベル', '開始レベル', '4ライン率', '4ライン消し', '最長I待ち', 'ハイスコア', 'ハイスコア更新！', 'シード'].map(t);
 
 export function paint() {
   const cv = document.createElement('canvas');
@@ -62,26 +62,33 @@ export function paint() {
 
   // 見出しと得点
   const L = 450, R = 1140;
-  const [title, over, score, lines, level, start, rate, quads, high, record, seed] = labels();
+  const [title, over, score, lines, level, start, rate, quads, longest, high, record, seed] = labels();
   text(title, L, 88, 44);
   text(over, R, 88, 28, { align: 'right', color: '#ffffffc0' });
   c.fillStyle = edge; c.fillRect(L, 112, R - L, 4);
   text(score, L, 168, 26);
+  // ハイスコア。更新したときは今回のスコアと同じなので、代わりに更新を知らせる
   if (S.record) text(record, R, 168, 26, { align: 'right', color: '#ffd84a' });
+  else {
+    const n = String(best).padStart(6, '0');
+    text(n, R, 168, 22, { font: NUM, align: 'right', color: '#d0d0da' });
+    text(high, R - c.measureText(n).width - 14, 168, 22, { align: 'right', color: '#d0d0da' });
+  }
   text(String(S.score).padStart(6, '0'), L, 262, 72, { font: NUM });
 
   // 統計の箱 3×2
   const boxes = [
     [lines, S.lines], [level, S.level], [start, S.start],
-    [rate, S.lines ? `${Math.round(S.quad / S.lines * 100)}%` : '--'], [quads, S.quad / 4], [high, String(best).padStart(6, '0')],
+    [rate, S.lines ? `${Math.round(S.quad / S.lines * 100)}%` : '--'], [quads, S.quad / 4], [longest, S.longest],
   ];
   const gap = 16, bw = (R - L - gap * 2) / 3, bh = 88;
   boxes.forEach(([label, value], i) => {
+    const hot = label === longest && value >= 13; // 画面の「I待ち」と同じく、13個以上は赤
     const x = L + (i % 3) * (bw + gap), y = 292 + Math.floor(i / 3) * (bh + gap);
     c.fillStyle = '#000000d0'; c.fillRect(x, y, bw, bh);
     c.strokeStyle = edge; c.lineWidth = 3; c.strokeRect(x + 1.5, y + 1.5, bw - 3, bh - 3);
     text(label, x + 16, y + 32, 20);
-    text(String(value), x + 16, y + 72, 26, { font: NUM });
+    text(String(value), x + 16, y + 72, 26, { font: NUM, color: hot ? '#ff5a4a' : '#fff' });
   });
 
   // ブロックごとの出現数
