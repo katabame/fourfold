@@ -82,7 +82,7 @@ export function lock() {
   const c = cells(S.piece), low = H - 1 - S.piece.y;
   for (const [x, y] of c) if (y >= 0) S.board[y * W + x] = TONE[S.piece.t];
   fxLock(c, TONE[S.piece.t]);
-  if (S.soft > 1) addScore(S.soft - 1);
+  if (S.soft > 1) addScore(softPoints(S.soft));
   S.piece = null;
   S.wipe = 0;
   S.clearing = [];
@@ -101,6 +101,16 @@ function collapse() {
   if (S.lines >= S.goal) { S.level = (S.level + 1) % 256; S.goal += 10; fxLevel(); }
   addScore(POINTS[n] * (S.level + 1)); // 消去後のレベルで計算する
   render();
+}
+// ソフトドロップの点。本来は落とした段数(soft - 1)だが、NES版は下2桁(BCD)に2進数で足すため
+// 一の位の繰り上がりが抜けたり、十の位の繰り上がりで一の位が消えたりする(addHoldDownPoints)
+export function softPoints(soft, score = S.score) {
+  const lo = score % 100;
+  let a = ((Math.floor(lo / 10) * 16 + lo % 10 - 1 & 255) + soft) & 255;
+  if ((a & 15) >= 10) a += 6;
+  let carry = 0;
+  if ((a & 240) >= 160) { a = (a & 240) + 96 & 255; carry = 100; }
+  return (a >> 4) * 10 + (a & 15) + carry - lo;
 }
 export function addScore(n) {
   S.score = Math.min(999999, S.score + n);
