@@ -37,6 +37,7 @@ S.score=999990;addScore(50);ok('カンスト',S.score===999999);
 set(0,0,5,5);const b=S.piece.y;dispatchEvent(new KeyboardEvent('keydown',{code:'Space'}));T(1);ok('Space無効',S.piece.y===b);
 for(let t=0;t<7;t++){set(t,0,5,8);press('cw');T(1);const m=S.piece.r;press('ccw');T(1);ok('回転'+t,S.piece.r===0&&(t===3||m===1))}
 pause();const y=S.piece.y;T(200);ok('一時停止',S.piece.y===y&&S.mode==='pause');pause();
+{const lv=S.level,sc=S.score,st=S.start;S.score=1234;pause();setStart(5);ok('一時停止中のレベル選択はプレイに影響しない',S.mode==='pause'&&S.start===st+5&&S.level===lv&&S.score===1234&&!$('step').hidden);$('again').click();ok('最初からで選んだレベルで開始',S.mode==='play'&&S.level===st+5&&S.score===0,S.level);}
 S.level=29;n=0;while(S.mode==='play'&&n++<90000)tick();ok('幕',S.mode==='curtain');T(80);ok('ゲームオーバー',S.mode==='over');setStart(99);go();ok('レベル19開始',S.mode==='play'&&S.level===19&&S.score===0);
 
 const seq=(s,slow,n=200)=>{$('seed').value=s;S.mode='ready';begin();let a='';for(let i=0;i<n;i++){a+='TJZOSLI'[S.piece.t];if(slow){S.piece.x=3+i%3;press('cw');T(i%5)}S.board.fill(0);S.mode='play';spawn()}return a};

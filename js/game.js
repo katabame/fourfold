@@ -166,8 +166,9 @@ export function pause(on = S.mode === 'play') {
   if (!on) { document.activeElement?.blur(); wake(); }
   render();
 }
+// 開始レベルを選ぶ。一時停止中に選んだレベルは「最初から」で使う
 export function setStart(d) {
-  if (S.mode !== 'ready' && S.mode !== 'over') return;
+  if (S.mode !== 'ready' && S.mode !== 'over' && S.mode !== 'pause') return;
   S.start = Math.min(19, Math.max(0, S.start + d));
   if (S.mode === 'ready') S = fresh(S.start);
   render();
