@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>クラシックテトリス</title>
+<title>クアッドフォール</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Press+Start+2P&display=swap">
 <link rel="stylesheet" href="css/style.css">
 <script type="module" src="js/main.js"></script>
@@ -12,7 +12,7 @@
 <canvas id="sky" aria-hidden="true"></canvas><canvas id="sparks" aria-hidden="true"></canvas>
 <div class="stage"><main class="machine">
 <section class="l" aria-label="得点">
-<h1><span>クラシック</span><span>テトリス</span></h1>
+<h1><span>クアッド</span><span>フォール</span></h1>
 <dl>
 <div><dt>スコア</dt><dd class="num" id="score">0</dd></div>
 <div><dt>ハイスコア</dt><dd class="num" id="best">0</dd></div>
@@ -39,7 +39,7 @@
 <section class="r" aria-label="次のブロックと統計">
 <div class="next"><div class="cap">次</div><canvas class="mini" id="next"></canvas></div>
 <dl class="match">
-<div><dt title="全ラインのうち4ライン消しで消した割合">テトリス率</dt><dd class="num" id="trt"></dd></div>
+<div><dt title="全ラインのうち4ライン消しで消した割合">4ライン率</dt><dd class="num" id="quadrate"></dd></div>
 <div><dt title="最後にI(棒)が出てからのブロック数">I待ち</dt><dd class="num" id="drought"></dd></div>
 <div><dt title="最後の4ライン消し以降に、それ以外で消したライン数">バーン</dt><dd class="num" id="burn"></dd></div>
 </dl>

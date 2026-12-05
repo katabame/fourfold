@@ -3,14 +3,14 @@ import { $ } from './util.js';
 import { settings, save } from './settings.js';
 
 const EN = {
-  'クラシックテトリス': 'Classic Tetris', 'クラシック': 'CLASSIC', 'テトリス': 'TETRIS',
+  'クアッドフォール': 'Quadfall', 'クアッド': 'QUAD', 'フォール': 'FALL',
   'スコア': 'Score', 'ハイスコア': 'High score', 'ライン': 'Lines', 'レベル': 'Level', '得点': 'Score',
   '移動': 'Move', '右回転': 'Rotate right', '左回転': 'Rotate left', '速く落とす': 'Soft drop', '一時停止': 'Pause', '音': 'Sound',
   '左へ': 'Move left', '右へ': 'Move right', 'ゲーム盤': 'Playfield', '次のブロックと統計': 'Next piece and statistics', 'ブロックの出現数': 'Piece counts',
-  '次': 'Next', 'テトリス率': 'TRT', 'I待ち': 'Drought', 'バーン': 'Burn',
-  '全ラインのうち4ライン消しで消した割合': 'Tetris rate: share of lines cleared four at a time',
+  '次': 'Next', '4ライン率': 'Quad rate', 'I待ち': 'Drought', 'バーン': 'Burn',
+  '全ラインのうち4ライン消しで消した割合': 'Share of lines cleared four at a time',
   '最後にI(棒)が出てからのブロック数': 'Pieces since the last I piece',
-  '最後の4ライン消し以降に、それ以外で消したライン数': 'Lines cleared without a Tetris since the last one',
+  '最後の4ライン消し以降に、それ以外で消したライン数': 'Lines cleared one to three at a time since the last quad',
   '開始レベルを下げる': 'Lower start level', '開始レベルを上げる': 'Raise start level', 'シード': 'Seed', 'ランダム': 'Random', '今回のシード': 'Seed',
   '準備はいい？': 'Ready?', '一時停止中': 'Paused', 'ゲームオーバー': 'Game over', 'スタート': 'Start', '再開': 'Resume', 'もう一度': 'Play again', '最初から': 'Restart',
   '演出': 'Effects', '演出 オン': 'Effects on', '演出 オフ': 'Effects off', '音 オン': 'Sound on', '音 オフ': 'Sound off', '点': ' points', '、ハイスコア更新！': ', new high score!',
@@ -29,7 +29,7 @@ for (const el of document.body.querySelectorAll('*')) {
 export function localize() {
   const ja = settings.lang === 'ja';
   document.documentElement.lang = settings.lang;
-  document.title = t('クラシックテトリス');
+  document.title = t('クアッドフォール');
   for (const f of fixed) f();
   $('lang').textContent = ja ? 'EN' : '日本語';
   $('lang').lang = ja ? 'en' : 'ja';
