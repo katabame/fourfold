@@ -18,7 +18,7 @@ let held = { left: false, right: false, down: false }, pressed = {}, dir = 0;
 
 export const fresh = start => ({
   mode: 'ready', seed: '', sps: seeded('898810'), board: [...DEMO].map(Number), piece: null, next: 0,
-  score: 0, lines: 0, level: start, start, stats: Array(7).fill(0), quad: 0, drought: 0, burn: 0,
+  score: 0, lines: 0, level: start, start, stats: Array(7).fill(0), tetris: 0, drought: 0, burn: 0,
   clearing: [], wipe: 0, wait: 0, fall: 0, soft: 0, repeat: 0, hover: 96, frame: 0, goal: firstGoal(start), record: false,
 });
 
@@ -94,7 +94,7 @@ function collapse() {
   for (const y of S.clearing) { S.board.splice(y * W, W); S.board.unshift(...Array(W).fill(0)); }
   S.clearing = [];
   S.lines += n;
-  if (n === 4) { S.quad += 4; S.burn = 0; } else S.burn += n;
+  if (n === 4) { S.tetris += 4; S.burn = 0; } else S.burn += n;
   if (S.lines >= S.goal) { S.level = (S.level + 1) % 256; S.goal += 10; fxLevel(); }
   addScore(POINTS[n] * (S.level + 1)); // 消去後のレベルで計算する
   render();
