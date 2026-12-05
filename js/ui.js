@@ -21,7 +21,7 @@ export function render() {
   $('best').textContent = pad(best, 6);
   $('lines').textContent = pad(S.lines, 3);
   $('level').textContent = pad(S.level, 2);
-  $('trt').textContent = S.lines ? `${Math.round(S.tetris / S.lines * 100)}%` : '--';
+  $('quadrate').textContent = S.lines ? `${Math.round(S.quad / S.lines * 100)}%` : '--';
   $('drought').textContent = S.drought;
   $('drought').classList.toggle('hot', S.drought >= 13); // 13個以上の「日照り」は赤で知らせる
   $('burn').textContent = S.burn;

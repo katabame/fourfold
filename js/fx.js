@@ -64,7 +64,7 @@ export function fxClear(n) {
   FX.power = [0, .3, .45, .65, 1.2][n];
   const [x, y] = spot(4.5, S.clearing.reduce((a, b) => a + b) / n);
   for (let i = 0; i < n; i++) FX.rings.push({ x, y, age: -i * .09, colour: glow(i % 2 ? 3 : 2), big: n === 4 ? 1.6 : 1 });
-  if (n === 4) { FX.words.push({ s: 'TETRIS', age: 0 }); FX.drop = 14; FX.kick = .6; }
+  if (n === 4) { FX.words.push({ s: 'FOURFOLD!', age: 0 }); FX.drop = 14; FX.kick = .6; }
 }
 // 消えるマスがそのまま光の粒になる
 export function fxWipe() {
