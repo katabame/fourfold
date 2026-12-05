@@ -9,6 +9,8 @@
 html,body{height:100%;margin:0}
 body{background:radial-gradient(ellipse 75% 80% at 50% 42%,color-mix(in srgb,var(--ground) 62%,#07070c),#07070c) #07070c;color:var(--paper);font:400 16px/1.4 DotGothic16,"Hiragino Sans","Noto Sans JP",sans-serif}
 .stage{height:100%;container-type:size;overflow:auto}
+/* 遊んでいる最中に長押しや連打で文字が選ばれないようにする。シード欄と今回のシードだけは選べる */
+.machine{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .machine{--side:164px;--cell:min(40px,(100cqh - 44px)/20,(100cqw - 2*var(--side) - 76px)/10);min-height:100%;padding:16px;display:grid;grid-template:"l well r" auto/var(--side) auto var(--side);gap:16px;place-content:center}
 .l{grid-area:l}
 .r{grid-area:r}
@@ -38,7 +40,7 @@ dd{margin:0}
 .top button{padding:0;font-size:13px;white-space:nowrap}
 .step{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center}
 .seed{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px}
-.seed input{font:inherit;width:100%;height:44px;padding:0 8px;border:2px solid #8a8a99;border-radius:0;background:#15151d;color:var(--paper)}
+.seed input{user-select:text;-webkit-user-select:text;font:inherit;width:100%;height:44px;padding:0 8px;border:2px solid #8a8a99;border-radius:0;background:#15151d;color:var(--paper)}
 .seed input::placeholder{color:#b4b4c0;opacity:1}
 .seed input:focus{outline:3px solid #fff}
 #used{overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
@@ -52,7 +54,7 @@ canvas.mini{display:block;width:100%;aspect-ratio:2/1}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 12px}
 .stats div{display:grid;grid-template-columns:36px 1fr;align-items:center;font-size:15px;text-align:right}
 .btns{display:grid;gap:8px;margin-top:auto}
-.pad{grid-area:pad;display:none;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.pad{grid-area:pad;display:none;touch-action:none;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .pad button{min-height:64px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;display:grid;place-items:center}
 .pad svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:3.5;pointer-events:none}
 #sky,#sparks{display:none;position:fixed;inset:0;width:100%;height:100%;pointer-events:none}

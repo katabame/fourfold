@@ -38,8 +38,10 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => lift(KEYS[e.code]));
 
 // タッチ用の十字ボタン。押している間を held として扱う
+// iOSのSafariは pointerdown を止めても文字の選択や拡大鏡が出るので、ボタンの間の隙間も含めて touchstart を止める
+$('pad').addEventListener('touchstart', e => e.preventDefault(), { passive: false });
 for (const b of $('pad').children) {
-  b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); press(b.dataset.k); });
+  b.addEventListener('pointerdown', e => { e.preventDefault(); getSelection()?.removeAllRanges(); b.setPointerCapture(e.pointerId); press(b.dataset.k); });
   for (const type of ['pointerup', 'pointercancel']) b.addEventListener(type, () => lift(b.dataset.k));
   b.addEventListener('contextmenu', e => e.preventDefault());
 }
