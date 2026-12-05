@@ -46,6 +46,13 @@ ok('表記ゆれ',seq('87ab12')===seq('８７ＡＢ１２'));ok('空欄は毎回
 const q=seq('');ok('表示シードで再現',seq(S.seed)===q);
 for(const b of ['12345','GGGGGG','0000FF','000155']){S.mode='ready';$('seed').value=b;begin();ok('不正シード拒否 '+b,S.mode==='ready'&&!$('used').hidden,$('used').textContent)}
 $('seed').value='123456';$('seed').dispatchEvent(new KeyboardEvent('keydown',{code:'Enter',key:'Enter',bubbles:true}));ok('Enterで開始',S.mode==='play'&&S.seed==='123456');
+{const first=s=>{const a=[S.piece.t];for(let i=0;i<5;i++){S.board.fill(0);spawn();a.push(S.piece.t)}return a.map(i=>'TJZOSLI'[i]).join('')};
+$('seed').value='';S.mode='ready';begin();const old=S.seed;pause();ok('一時停止中もシード欄を表示',!$('seedrow').hidden&&$('used').textContent.includes(old));
+$('seed').value='87ab12';$('again').click();ok('一時停止から指定シードで新規ゲーム',S.mode==='play'&&S.seed==='87AB12'&&first()==='OZIJSO');
+pause();$('seed').value='';$('again').click();ok('一時停止から空欄ならランダム',S.mode==='play'&&valid(S.seed)&&S.seed!=='87AB12');
+pause();$('seed').value='123456';$('seed').dispatchEvent(new KeyboardEvent('keydown',{code:'Enter',key:'Enter',bubbles:true}));ok('一時停止中のシード欄でEnterなら新規ゲーム',S.mode==='play'&&S.seed==='123456'&&S.score===0);
+pause();const sc=S.score;$('seed').value='0000AB';$('again').click();ok('一時停止中の不正シードは止まったまま',S.mode==='pause'&&S.seed==='123456'&&$('used').textContent.includes('0000'));
+$('seed').value='';clearSeedError();pause(false);}
 
 const jp=()=>{const o=[];const w=document.createTreeWalker(document.querySelector('.stage'),4);while(w.nextNode())o.push(w.currentNode.data);document.querySelectorAll('.stage *').forEach(e=>['aria-label','title','placeholder'].forEach(a=>o.push(e.getAttribute(a)||'')));return o.filter(s=>/[ぁ-んァ-ヶ一-龠]/.test(s)&&!/^日本/.test(s))};
 const ja0=(()=>{settings.lang='ja';localize();S.mode='ready';render();return document.querySelector('.stage').innerText})();

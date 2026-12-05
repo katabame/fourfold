@@ -19,7 +19,8 @@ function mute() {
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.target.id === 'seed') { // 入力中はゲームのキー操作を止める
-    if (e.key === 'Enter' && !e.isComposing && !e.repeat) { e.preventDefault(); go(); }
+    // 一時停止中は新しいゲームを始め、それ以外は開始ボタンと同じ動きをする
+    if (e.key === 'Enter' && !e.isComposing && !e.repeat) { e.preventDefault(); if (S.mode === 'pause') begin(); else go(); }
     return;
   }
   const k = KEYS[e.code], onButton = e.target.closest?.('button');

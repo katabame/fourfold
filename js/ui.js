@@ -32,12 +32,11 @@ export function render() {
   $('head').textContent = t({ ready: '準備はいい？', pause: '一時停止中', over: 'ゲームオーバー' }[m] ?? '');
   $('msg').textContent = m === 'over' ? S.score + t('点') + (S.record ? t('、ハイスコア更新！') : '') : '';
   $('msg').hidden = m !== 'over';
-  $('seedrow').hidden = m === 'pause';
   $('from').textContent = `${t('開始レベル')} ${S.start}`;
   const startsWithZeros = valid('1' + tidy($('seed').value).slice(1));
   $('used').textContent = badSeed
     ? t(startsWithZeros ? '0000と0001で始まるシードは使えません' : '0〜9とA〜Fの6桁で入力してください')
-    : S.seed && `${t(m === 'over' ? '今回のシード' : 'シード')} ${S.seed}`;
+    : S.seed && `${t(m === 'ready' ? 'シード' : '今回のシード')} ${S.seed}`;
   $('used').hidden = !badSeed && !S.seed;
   $('go').textContent = t({ ready: 'スタート', pause: '再開', over: 'もう一度' }[m] ?? '');
   $('again').hidden = m !== 'pause';
