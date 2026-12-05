@@ -6,6 +6,7 @@ import { wake } from './audio.js';
 import { toggleEffects } from './fx.js';
 import { toggleLang } from './i18n.js';
 import { render } from './ui.js';
+import { share } from './share.js';
 
 const KEYS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowDown: 'down', ArrowUp: 'cw', KeyX: 'cw', KeyZ: 'ccw' };
 
@@ -48,6 +49,7 @@ $('effects').onclick = toggleEffects;
 $('lang').onclick = () => { toggleLang(); render(); };
 $('go').onclick = go;
 $('again').onclick = begin;
+$('share').onclick = () => share().finally(render);
 $('minus').onclick = () => setStart(-1);
 $('plus').onclick = () => setStart(1);
 $('pause').onclick = () => pause();

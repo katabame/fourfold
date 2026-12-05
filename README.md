@@ -29,6 +29,7 @@ python3 -m http.server 8000
 | `js/input.js` | キーボード、ボタン、タッチ操作 |
 | `js/ui.js` | 得点、統計、開始画面の表示 |
 | `js/draw.js` | 盤面とブロックの描画 |
+| `js/share.js` | ゲームオーバー時の結果画像とXへの共有 |
 | `js/fx.js` | 演出モードの粒子、輪、文字 |
 | `js/shader.js` | 演出モードの背景(WebGLシェーダー) |
 | `js/audio.js` | 効果音と曲 |

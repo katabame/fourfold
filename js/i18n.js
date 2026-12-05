@@ -14,6 +14,9 @@ const EN = {
   '開始レベルを下げる': 'Lower start level', '開始レベルを上げる': 'Raise start level', '開始レベル': 'Start level', 'シード': 'Seed', 'ランダム': 'Random', '今回のシード': 'Seed',
   '準備はいい？': 'Ready?', '一時停止中': 'Paused', 'ゲームオーバー': 'Game over', 'スタート': 'Start', '再開': 'Resume', 'もう一度': 'Play again', '最初から': 'Restart',
   '演出': 'Effects', '演出 オン': 'Effects on', '演出 オフ': 'Effects off', '音 オン': 'Sound on', '音 オフ': 'Sound off', '点': ' points', '、ハイスコア更新！': ', new high score!',
+  'Xでシェア': 'Share on X', '4ライン消し': 'Quads', 'ハイスコア更新！': 'New high score!',
+  '共有できませんでした': 'Couldn’t share', '画像をコピーしました。ポストの入力欄に貼り付けてください': 'Image copied. Paste it into your post.',
+  '画像を保存しました。ポストに添付してください': 'Image saved. Attach it to your post.',
   '0000と0001で始まるシードは使えません': 'Seeds starting with 0000 or 0001 can’t be used', '0〜9とA〜Fの6桁で入力してください': 'Enter 6 characters, 0–9 or A–F',
 };
 

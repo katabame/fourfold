@@ -30,7 +30,8 @@ dd{margin:0}
 .well{grid-area:well;position:relative;border:6px solid var(--paper);outline:3px solid var(--edge);background:var(--ink);width:calc(var(--cell)*10 + 12px);height:calc(var(--cell)*20 + 12px)}
 #board{display:block;width:100%;height:100%}
 .panel{position:absolute;inset:4% 5% auto;padding:14px 12px;background:var(--ink);border:3px solid var(--paper);display:grid;gap:10px;text-align:center}
-.panel[hidden],.step[hidden],.seed[hidden],#again[hidden]{display:none}
+.panel[hidden],.step[hidden],.seed[hidden],#again[hidden],#share[hidden],#note[hidden]{display:none}
+#note{font-size:14px}
 .head{font-size:22px;font-weight:400;line-height:1.2;margin:0}
 .panel p{margin:0}
 .top{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:6px;text-align:start}

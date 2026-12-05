@@ -6,6 +6,7 @@ import { settings } from './settings.js';
 import { S, best, badSeed } from './game.js';
 import { colours, mini } from './draw.js';
 import { t } from './i18n.js';
+import { prepare, shareNote } from './share.js';
 
 $('stats').innerHTML = SHAPES.map((_, i) => `<div><canvas class="mini" role="img" aria-label="${NAMES[i]}"></canvas><span></span></div>`).join('');
 
@@ -40,6 +41,10 @@ export function render() {
   $('used').hidden = !badSeed && !S.seed;
   $('go').textContent = t({ ready: 'スタート', pause: '再開', over: 'もう一度' }[m] ?? '');
   $('again').hidden = m !== 'pause';
+  $('share').hidden = m !== 'over';
+  if (m === 'over') prepare(); // 押されるまでに結果画像を用意しておく
+  $('note').textContent = m === 'over' ? shareNote() : '';
+  $('note').hidden = !$('note').textContent;
   $('effects').textContent = t(settings.effects ? '演出 オン' : '演出 オフ');
 
   $('pause').textContent = t(m === 'pause' ? '再開' : '一時停止');
