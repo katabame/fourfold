@@ -75,9 +75,9 @@ export function paint() {
     text(high, R - c.measureText(n).width - 14, 168, 22, { align: 'right', color: '#d0d0da' });
   }
   // 上限の999999に届いたら、得点を金色にしてMAXOUTの札を添える
-  const maxout = S.score >= 999999, gold = '#ffd84a';
-  text(String(S.score).padStart(6, '0'), L, 262, 72, { font: NUM, color: maxout ? gold : '#fff' });
-  if (maxout) {
+  const gold = '#ffd84a';
+  text(String(S.score).padStart(6, '0'), L, 262, 72, { font: NUM, color: maxout() ? gold : '#fff' });
+  if (maxout()) {
     c.save();
     c.shadowColor = gold; c.shadowBlur = 24;
     c.fillStyle = gold; c.fillRect(R - 206, 196, 206, 60);
@@ -116,11 +116,14 @@ export function paint() {
   return cv;
 }
 
+// 得点が上限(999999)に届いたか
+const maxout = () => S.score >= 999999;
+
 export function message() {
-  const ja = settings.lang === 'ja';
+  const ja = settings.lang === 'ja', mx = maxout() ? ' MAXOUT！' : '';
   const line = ja
-    ? `フォーフォールドで${S.score}点！ ${S.lines}ライン レベル${S.level}${S.seed ? ` シード${S.seed}` : ''}`
-    : `I scored ${S.score} in Fourfold! ${S.lines} lines, level ${S.level}${S.seed ? `, seed ${S.seed}` : ''}`;
+    ? `フォーフォールドで${S.score}点！${mx} ${S.lines}ライン レベル${S.level}${S.seed ? ` シード${S.seed}` : ''}`
+    : `I scored ${S.score} in Fourfold!${mx.replace('！', '!')} ${S.lines} lines, level ${S.level}${S.seed ? `, seed ${S.seed}` : ''}`;
   return `${line}\n#Fourfold ${SITE}`;
 }
 
