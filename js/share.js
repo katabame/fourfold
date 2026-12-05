@@ -26,7 +26,7 @@ export function prepare() {
 
 // 使う字だけを読み込む。読めなくても代わりの書体で描く
 const fonts = () => Promise.all([
-  document.fonts?.load(`24px ${NUM}`, '0123456789%-→'),
+  document.fonts?.load(`24px ${NUM}`, '0123456789%-→MAXOUT'),
   document.fonts?.load(`24px ${TEXT}`, labels().join('')),
 ]).catch(() => {});
 
@@ -74,7 +74,16 @@ export function paint() {
     text(n, R, 168, 22, { font: NUM, align: 'right', color: '#d0d0da' });
     text(high, R - c.measureText(n).width - 14, 168, 22, { align: 'right', color: '#d0d0da' });
   }
-  text(String(S.score).padStart(6, '0'), L, 262, 72, { font: NUM });
+  // 上限の999999に届いたら、得点を金色にしてMAXOUTの札を添える
+  const maxout = S.score >= 999999, gold = '#ffd84a';
+  text(String(S.score).padStart(6, '0'), L, 262, 72, { font: NUM, color: maxout ? gold : '#fff' });
+  if (maxout) {
+    c.save();
+    c.shadowColor = gold; c.shadowBlur = 24;
+    c.fillStyle = gold; c.fillRect(R - 206, 196, 206, 60);
+    c.restore();
+    text('MAXOUT', R - 103, 241, 28, { font: NUM, align: 'center', color: '#07070c' });
+  }
 
   // 統計の箱 3×2
   const boxes = [
