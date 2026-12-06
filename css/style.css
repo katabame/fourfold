@@ -9,8 +9,8 @@
 html,body{height:100%;margin:0}
 body{background:radial-gradient(ellipse 75% 80% at 50% 42%,color-mix(in srgb,var(--ground) 62%,#07070c),#07070c) #07070c;color:var(--paper);font:400 16px/1.4 DotGothic16,"Hiragino Sans","Noto Sans JP",sans-serif}
 .stage{height:100%;container-type:size;overflow:auto}
-/* 遊んでいる最中に長押しや連打で文字が選ばれないようにする。シード欄と今回のシードだけは選べる */
-.machine{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+/* 遊んでいる最中に長押しや連打で文字が選ばれないようにする。iOSのSafariは選べない要素の外側から選び始めることがあるので、ページ全体に掛ける。シード欄と今回のシードだけは選べる */
+html,body,body *{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .machine{--side:164px;--cell:min(40px,(100cqh - 44px)/20,(100cqw - 2*var(--side) - 76px)/10);min-height:100%;padding:16px;display:grid;grid-template:"l well r" auto/var(--side) auto var(--side);gap:16px;place-content:center}
 .l{grid-area:l}
 .r{grid-area:r}

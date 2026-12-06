@@ -46,6 +46,14 @@ for (const b of $('pad').children) {
   b.addEventListener('contextmenu', e => e.preventDefault());
 }
 
+// CSSで止めきれない端末のために、選択の始まりも止める。選んでよいのはシード欄と今回のシードだけ
+const selectable = n => (n?.nodeType === 1 ? n : n?.parentElement)?.closest('input, #used');
+document.addEventListener('selectstart', e => { if (!selectable(e.target)) e.preventDefault(); });
+document.addEventListener('selectionchange', () => {
+  const s = getSelection();
+  if (s?.rangeCount && !s.isCollapsed && !selectable(s.anchorNode) && !selectable(document.activeElement)) s.removeAllRanges();
+});
+
 $('seed').oninput = clearSeedError;
 $('effects').onclick = toggleEffects;
 $('lang').onclick = () => { toggleLang(); render(); };
