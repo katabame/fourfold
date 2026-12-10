@@ -4,7 +4,7 @@ import { SHAPES, NAMES } from './rules.js';
 import { tidy, valid } from './seed.js';
 import { settings } from './settings.js';
 import { S, best, badSeed } from './game.js';
-import { colours, mini } from './draw.js';
+import { colours, mini, queue } from './draw.js';
 import { t } from './i18n.js';
 import { prepare, shareNote } from './share.js';
 
@@ -17,6 +17,7 @@ export function render() {
   root.style.setProperty('--ground', colours()[4]);
   root.style.setProperty('--edge', colours()[2]);
   root.classList.toggle('fx', settings.effects);
+  root.classList.toggle('modern', S.rule === 'modern');
 
   $('score').textContent = pad(S.score, 6);
   $('best').textContent = pad(best, 6);
@@ -26,13 +27,17 @@ export function render() {
   $('drought').textContent = S.drought;
   $('drought').classList.toggle('hot', S.drought >= 13); // 13個以上の「日照り」は赤で知らせる
   $('burn').textContent = S.burn;
-  mini($('next'), S.next);
+  if (S.rule === 'modern') { queue($('next'), S.queue); mini($('hold'), S.hold, S.swapped); }
+  else mini($('next'), S.next);
+  $('spins').textContent = S.spins;
+  $('combo').textContent = Math.max(0, S.combo);
   [...$('stats').children].forEach((d, i) => { mini(d.firstChild, i); d.lastChild.textContent = S.stats[i]; });
 
   $('panel').hidden = m === 'play' || m === 'curtain';
   $('head').textContent = t({ ready: '準備はいい？', pause: '一時停止中', over: 'ゲームオーバー' }[m] ?? '');
   $('msg').textContent = m === 'over' ? S.score + t('点') + (S.record ? t('、ハイスコア更新！') : '') : '';
   $('msg').hidden = m !== 'over';
+  for (const r of ['classic', 'modern']) $(r).setAttribute('aria-pressed', settings.rule === r);
   $('from').textContent = `${t('開始レベル')} ${S.start}`;
   const startsWithZeros = valid('1' + tidy($('seed').value).slice(1));
   $('used').textContent = badSeed

@@ -1,8 +1,8 @@
 // 盤面とブロックの描画
 import { $, fit } from './util.js';
-import { W, H, SHAPES, TONE, PALETTES, cells } from './rules.js';
+import { W, H, SHAPES, MODERN, TONE, PALETTES, cells } from './rules.js';
 import { settings } from './settings.js';
-import { S } from './game.js';
+import { S, ghost } from './game.js';
 
 // 今のレベルの色。[なし, 白, ブロックA, ブロックB, 地色]
 export const colours = () => { const p = PALETTES[S.level % 10]; return ['', '#fff', p[1], p[2], p[0]]; };
@@ -48,14 +48,33 @@ function crystal(c, x, y, s, t, col) {
   }), x - p * s / n, y - p * s / n, s + 2 * p * s / n, s + 2 * p * s / n);
 }
 
-// 「次」や出現数の小さなブロック
-export function mini(cv, t) {
+// 出現時の向き。モダンモードはそのルールの向きで見せる
+const pose = t => (S.rule === 'modern' ? MODERN : SHAPES)[t][0];
+// 小さなブロックを幅w、高さhの枠の中央に描く
+function piece(c, t, x0, y0, w, h, dim = false) {
+  const p = pose(t), xs = p.map(q => q[0]), ys = p.map(q => q[1]), s = Math.min(w / 4, h / 2);
+  const ox = x0 + (w - (Math.max(...xs) - Math.min(...xs) + 1) * s) / 2 - Math.min(...xs) * s;
+  const oy = y0 + (h - (Math.max(...ys) - Math.min(...ys) + 1) * s) / 2 - Math.min(...ys) * s;
+  c.globalAlpha = dim ? .35 : 1;
+  for (const [x, y] of p) block(c, ox + x * s, oy + y * s, s, TONE[t], colours());
+  c.globalAlpha = 1;
+}
+// 「次」や出現数の小さなブロック。t が -1 なら空
+export function mini(cv, t, dim) {
+  const [c, w, h] = fit(cv);
+  if (w && t >= 0) piece(c, t, 0, 0, w, h, dim);
+}
+// モダンモードの「次」。枠の高さに入るだけ(最大5個)縦に並べ、2個目からは少し小さくする
+export function queue(cv, list) {
   const [c, w, h] = fit(cv);
   if (!w) return;
-  const p = SHAPES[t][0], xs = p.map(q => q[0]), ys = p.map(q => q[1]), s = Math.min(w / 4, h / 2);
-  const ox = (w - (Math.max(...xs) - Math.min(...xs) + 1) * s) / 2 - Math.min(...xs) * s;
-  const oy = (h - (Math.max(...ys) + 1) * s) / 2;
-  for (const [x, y] of p) block(c, ox + x * s, oy + y * s, s, TONE[t], colours());
+  const n = Math.max(1, Math.min(list.length, Math.floor((h / (w / 2) - 1) / .8 + 1.01))); // 1個目は高さw/2、2個目からはその0.8倍
+  for (let i = 0, y = 0; i < n; i++) {
+    const k = i ? .8 : 1, sh = h / (1 + (n - 1) * .8) * k;
+    const bw = w * k * .8, bh = sh * .72; // 隣のブロックとくっついて見えないよう、枠の中に余白をとる
+    piece(c, list[i], (w - bw) / 2, y + (sh - bh) / 2, bw, bh);
+    y += sh;
+  }
 }
 
 export function draw() {
@@ -68,6 +87,13 @@ export function draw() {
     const x = i % W, y = Math.floor(i / W);
     if (t && !(S.clearing.includes(y) && x >= 5 - S.wipe && x < 5 + S.wipe)) block(c, x * s, y * s, s, t, col);
   });
+  // モダンモードは着地する位置に影を出す
+  const g = S.mode === 'play' && ghost();
+  if (g && g.y !== S.piece.y) {
+    c.globalAlpha = .28;
+    for (const [x, y] of cells(g)) block(c, x * s, y * s, s, TONE[g.t], col);
+    c.globalAlpha = 1;
+  }
   if (S.piece) for (const [x, y] of cells(S.piece)) block(c, x * s, y * s, s, TONE[S.piece.t], col);
   // ゲームオーバーの幕が上から下りる
   const rows = S.mode === 'over' ? H : S.mode === 'curtain' ? Math.floor(S.wait / 4) : 0;

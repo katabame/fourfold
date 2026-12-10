@@ -55,6 +55,12 @@ canvas.mini{display:block;width:100%;aspect-ratio:2/1}
 .stats div{display:grid;grid-template-columns:36px 1fr;align-items:center;font-size:15px;text-align:right}
 .btns{display:grid;gap:8px;margin-top:auto}
 .pad{grid-area:pad;display:none;touch-action:none;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+/* ルールごとの部品。モダンモードはホールド、5個先までの「次」、ハードドロップとホールドのボタンを足す */
+:root:not(.modern) .only-modern,.modern .only-classic{display:none}
+.modern .pad{grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.modern #next{aspect-ratio:2/4.2}
+.rule{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.rule [aria-pressed=true]{background:var(--ground);border-color:#fff}
 .pad button{min-height:64px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;display:grid;place-items:center}
 .pad svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:3.5;pointer-events:none}
 #sky,#sparks{display:none;position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
@@ -70,7 +76,7 @@ canvas.mini{display:block;width:100%;aspect-ratio:2/1}
 .pad{display:grid}
 .keys{display:none}
 }
-@media(max-height:620px){.keys,.stats{display:none}}
+@media(max-height:620px){.keys,.stats{display:none}.modern #next{aspect-ratio:2/2.6}}
 @media(max-width:600px){
 .machine{--side:96px;--cell:min(34px,(100cqh - 112px)/20,(100cqw - var(--side) - 46px)/10);padding:12px;gap:10px;grid-template:"well l" auto "well r" 1fr "pad pad" auto/auto var(--side)}
 .pad{display:grid}
@@ -85,6 +91,8 @@ dt,.cap{font-size:13px}
 .match div{display:block;padding:0}
 .match dt{font-size:13px;white-space:nowrap}
 .next{padding:4px 8px}
+.modern #next{aspect-ratio:2/2.6}
+.modern .pad svg{width:24px;height:24px}
 .panel{padding:10px 8px;gap:8px}
 .head{font-size:17px}
 }

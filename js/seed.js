@@ -30,3 +30,22 @@ export function deal(q) {
   q.last = SPAWN_ID[t];
   return t;
 }
+
+// モダンモードの抽選。7種類を1袋にして混ぜ、袋が空になったら次の袋を作る。同じシードなら同じ順番になる
+export function bagged(seed) {
+  let n = parseInt(seed, 16) >>> 0;
+  n = Math.imul(n ^ n >>> 16, 0x45d9f3b) >>> 0; // シードの近い値でも順番がばらけるように混ぜる
+  return { rng: n || 1, bag: [] };
+}
+export function pick(q) {
+  if (!q.bag.length) {
+    const b = [0, 1, 2, 3, 4, 5, 6];
+    for (let i = 6; i > 0; i--) {
+      q.rng ^= q.rng << 13; q.rng ^= q.rng >>> 17; q.rng ^= q.rng << 5; q.rng >>>= 0; // 32ビットのxorshift
+      const j = q.rng % (i + 1);
+      [b[i], b[j]] = [b[j], b[i]];
+    }
+    q.bag = b;
+  }
+  return q.bag.shift();
+}

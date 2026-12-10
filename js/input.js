@@ -1,14 +1,14 @@
 // キーボード、画面のボタン、タッチ操作
 import { $ } from './util.js';
 import { settings, save } from './settings.js';
-import { S, press, lift, pause, go, begin, setStart, clearSeedError } from './game.js';
+import { S, press, lift, pause, go, begin, setStart, setRule, clearSeedError } from './game.js';
 import { wake } from './audio.js';
 import { toggleEffects } from './fx.js';
 import { toggleLang } from './i18n.js';
 import { render } from './ui.js';
 import { share } from './share.js';
 
-const KEYS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowDown: 'down', ArrowUp: 'cw', KeyX: 'cw', KeyZ: 'ccw' };
+const KEYS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowDown: 'down', ArrowUp: 'cw', KeyX: 'cw', KeyZ: 'ccw', Space: 'hard', KeyC: 'hold', ShiftLeft: 'hold', ShiftRight: 'hold' }; // ハードドロップとホールドはモダンモードだけで効く
 
 function mute() {
   settings.muted = !settings.muted;
@@ -60,6 +60,8 @@ $('lang').onclick = () => { toggleLang(); render(); };
 $('go').onclick = go;
 $('again').onclick = begin;
 $('share').onclick = () => share().finally(render);
+$('classic').onclick = () => setRule('classic');
+$('modern').onclick = () => setRule('modern');
 $('minus').onclick = () => setStart(-1);
 $('plus').onclick = () => setStart(1);
 $('pause').onclick = () => pause();

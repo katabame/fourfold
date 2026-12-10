@@ -15,7 +15,7 @@ const { render } = await import('../js/ui.js');
 const { FX, MAX, fxFrame, toggleEffects } = await import('../js/fx.js');
 const share = await import('../js/share.js');
 await import('../js/input.js');
-const { fresh, begin, spawn, lock, tick, press, lift, pause, setStart, go, addScore, clearSeedError } = game;
+const { fresh, begin, spawn, lock, tick, press, lift, pause, setStart, setRule, go, addScore, clearSeedError } = game;
 game.load();
 localize();
 render();
@@ -71,8 +71,53 @@ $('lang').click();for(const m of ['ready','play','pause','over']){S.mode=m;S.rec
 for(const b of ['12','0000FF']){S.mode='ready';$('seed').value=b;begin();ok('英語エラー',!jp().length,$('used').textContent)}
 clearSeedError();S.mode='ready';$('lang').click();ok('日本語に戻る',document.querySelector('.stage').innerText===ja0&&store.get('lang','')==='ja');
 }catch(e){out.push('FAIL '+e.stack)}
+// モダンモード
+try{settings.lang='ja';settings.effects=false;S.mode='ready';setStart(-99);
+const vis=e=>e.offsetParent!==null||getComputedStyle(e).display!=='none'&&e.getClientRects().length>0;
+ok('最初はクラシック',S.rule==='classic'&&!document.documentElement.classList.contains('modern')&&!vis($('hold')));
+$('modern').click();ok('モダンを選ぶと開始レベルは1から',S.rule==='modern'&&settings.rule==='modern'&&S.start===1&&store.get('rule','')==='modern',S.start);
+ok('モダンの画面部品',document.documentElement.classList.contains('modern')&&vis($('hold'))&&vis($('spins'))&&!vis($('drought'))&&$('modern').getAttribute('aria-pressed')==='true',$('modern').getAttribute('aria-pressed'));
+ok('モダンの操作ボタンは7個',[...$('pad').children].filter(b=>getComputedStyle(b).display!=='none').length===7||getComputedStyle($('pad')).display==='none');
+setStart(99);ok('モダンの開始レベルは15まで',S.start===15);setStart(-99);
+const M=(t,r,x,y)=>{S.piece={t,r,x,y,m:1};S.fall=S.lockt=S.resets=S.twist=0;S.lowest=y;};
+const tap=(k,n=1)=>{press(k);T(n);lift(k)};
+$('seed').value='123456';begin();
+{const a=[];for(let i=0;i<70;i++){a.push(S.piece.t);S.board.fill(0);spawn();}const bags=[];for(let i=0;i<70;i+=7)bags.push(a.slice(i,i+7).sort().join(''));ok('7種類で1袋の抽選',bags.every(b=>b==='0123456'),bags.join('/'));
+$('seed').value='123456';begin();const b=[];for(let i=0;i<70;i++){b.push(S.piece.t);S.board.fill(0);spawn();}ok('同じシードなら同じ順番',a.join('')===b.join(''));
+$('seed').value='123457';begin();const c=[];for(let i=0;i<70;i++){c.push(S.piece.t);S.board.fill(0);spawn();}ok('シードが違えば別の順番',a.join('')!==c.join(''));
+ok('5個先まで見える',S.queue.length===5&&S.next===S.queue[0]);}
+$('seed').value='';begin();ok('最初のブロックも静止しない',S.hover===0);{const y=S.piece.y;T(61);ok('レベル1は約1秒で1段',S.piece.y===y+1,S.piece.y);}
+S.board.fill(0);S.score=0;M(0,0,4,0);tap('hard');ok('ハードドロップで即固定',S.piece&&S.piece.y===0&&S.board[19*W+3]&&S.board[19*W+5]&&S.board[18*W+4],S.board.slice(170).join(''));ok('ハードドロップは1段2点',S.score===38,S.score);ok('待たずに次が出る',!!S.piece&&S.wait===0);
+{S.board.fill(0);S.hold=-1;S.swapped=false;const t=S.piece.t,n=S.queue[0];tap('hold');ok('ホールドで次のブロックに替わる',S.hold===t&&S.piece.t===n&&S.swapped,S.hold+'/'+S.piece.t);const u=S.piece.t;tap('hold');ok('1個につきホールドは1回',S.piece.t===u&&S.hold===t);tap('hard');T(1);const v=S.piece.t;tap('hold');ok('固定後はホールドと入れ替え',S.piece.t===t&&S.hold===v,S.piece.t+'/'+S.hold);}
+S.board.fill(0);M(0,0,4,19);T(29);ok('接地しても29フレームは固定しない',S.piece.y===19&&!S.board.some(Boolean));T(1);ok('30フレームで固定',S.board[19*W+4]&&S.piece.y===0);
+S.board.fill(0);M(0,0,4,19);T(20);tap('left');T(20);ok('動かすと固定までの猶予が戻る',S.piece.y===19&&S.lockt===21,S.lockt);
+S.board.fill(0);M(0,0,4,19);for(let i=0;i<15;i++)tap(i%2?'right':'left');ok('15回までは延ばせる',S.piece.y===19&&S.resets===14,S.resets);tap('right');ok('猶予を延ばせるのは15回まで',S.board.some(Boolean)&&S.piece.y===0,S.resets);
+S.board.fill(0);M(0,0,4,10);press('down');T(4);ok('速く落とすと20倍の速さ',S.piece.y===11,S.piece.y);press('left');T(1);ok('速く落としながら横に動ける',S.piece.x===3);lift('left');lift('down');
+S.board.fill(0);M(0,0,4,5);press('left');T(1);ok('モダンの横移動 1押し1マス',S.piece.x===3);T(10);ok('10フレーム溜める',S.piece.x===2,S.piece.x);T(2);ok('以後2フレームごと',S.piece.x===1,S.piece.x);lift('left');
+S.board.fill(0);M(6,3,0,10);tap('cw');ok('壁際のIは壁蹴りで回る',S.piece.r===0&&S.piece.x===1,JSON.stringify(S.piece));
+S.board.fill(0);M(0,0,0,10);tap('cw');tap('cw');tap('ccw');ok('T も回せる',S.piece.r===1);
+{S.board.fill(0);M(0,0,4,4);ok('着地点の影',game.ghost().y===19&&game.ghost().x===4);}
+// Tスピンダブル: 下2段に T の形の穴を作り、回して入れる
+{S.board.fill(0);for(let x=0;x<W;x++){if(x!==4)S.board[19*W+x]=2;if(x<3||x>5)S.board[18*W+x]=2;}S.board[17*W+3]=2;S.score=0;S.level=1;S.b2b=false;S.combo=-1;S.spins=0;
+M(0,1,4,18);tap('cw');ok('Tが穴の形に回る',S.piece.r===2&&S.piece.y===18,JSON.stringify(S.piece));tap('hard');let n=0;while(S.clearing.length&&n++<99)tick();
+ok('Tスピンダブルは1200点',S.score===1200&&S.spins===1&&S.b2b,S.score);
+// 回さずに落としただけではTスピンにならない
+S.board.fill(0);for(let x=0;x<W;x++){if(x!==4)S.board[19*W+x]=2;if(x<3||x>5)S.board[18*W+x]=2;}S.board[17*W]=2;S.score=0;S.b2b=false;S.combo=-1;M(0,2,4,10);tap('hard');n=0;while(S.clearing.length&&n++<99)tick();ok('回していなければ普通の2ライン',S.score===300+16&&S.spins===1&&!S.b2b,[S.score,S.level,S.spins,S.b2b,S.combo].join());}
+// 4ライン消しの連続: 2回目は1.5倍とコンボ1
+{const quad=()=>{S.board.fill(0);for(let y=16;y<20;y++)for(let x=0;x<9;x++)S.board[y*W+x]=2;S.board[15*W]=3;M(6,1,8,10);tap('hard');let n=0;while(S.clearing.length&&n++<99)tick();T(1)};
+S.score=0;S.level=1;S.lines=0;S.goal=10;S.b2b=false;S.combo=-1;quad();const a=S.score;quad();ok('4ライン800点、続けると1.5倍とコンボ',a===800+14&&S.score-a===1200+50+14&&S.maxcombo>=1,a+' '+(S.score-a));}
+{S.board.fill(0);for(let x=0;x<6;x++)S.board[19*W+x]=2;S.score=0;S.level=1;S.combo=-1;S.b2b=false;M(6,0,7,10);tap('hard');let n=0;while(S.clearing.length&&n++<99)tick();ok('全消しの加点',S.score===100+800+18&&S.board.every(v=>!v),S.score);T(1);}
+S.score=999990;addScore(50);ok('モダンは得点の上限なし',S.score===1000040&&store.get('best-modern',0)===S.score&&store.get('best',0)!==S.score,store.get('best',0));
+{S.board.fill(0);M(0,0,4,0);S.board[1*W+4]=2;tap('hard');ok('盤の上端より上で固定したら終了',S.mode==='curtain',S.mode);T(80);ok('モダンのゲームオーバー',S.mode==='over'&&!$('share').hidden);
+const m=share.message();ok('投稿文にモダンと入る',m.includes('(モダン)')&&!m.includes('MAXOUT'),m);const b=await share.prepare().blob;ok('モダンの結果画像',b.type==='image/png'&&b.size>1000);}
+{$('classic').click();ok('ゲームオーバー後のルール選択は次のゲームから',S.rule==='modern'&&settings.rule==='classic'&&document.documentElement.classList.contains('modern'));$('modern').click();go();ok('もう一度でモダン',S.mode==='play'&&S.rule==='modern'&&S.level===1);
+S.board.fill(0);for(let x=0;x<W;x++)S.board[0*W+x]=x===4?0:2;for(let y=1;y<20;y++)S.board[y*W+4]=2;S.piece=null;S.wait=1;T(1);ok('出現位置が塞がれたら終了',S.mode==='curtain');T(80);}
+{const jp=()=>{const o=[];const w=document.createTreeWalker(document.querySelector('.stage'),4);while(w.nextNode())o.push(w.currentNode.data);document.querySelectorAll('.stage *').forEach(e=>['aria-label','title','placeholder'].forEach(a=>o.push(e.getAttribute(a)||'')));return o.filter(s=>/[ぁ-んァ-ヶ一-龠]/.test(s)&&!/^日本/.test(s))};
+$('lang').click();for(const m of ['ready','play','pause','over']){S.mode=m;render();ok('モダンの英語に日本語残りなし '+m,!jp().length,jp().join('/'))}ok('英語の投稿文',share.message().includes('(Modern)'));$('lang').click();}
+{press('hold');S.mode='ready';setRule('classic');$('seed').value='';begin();const t=S.piece.t;tap('hold');tap('hard');ok('クラシックではホールドとハードドロップは効かない',S.piece&&S.piece.t===t&&S.piece.y<3&&S.hold===-1,JSON.stringify(S.piece));}
+}catch(e){out.push('FAIL '+e.stack)}
 try{settings.lang='ja';settings.effects=false;$('seed').value='123456';const sim=()=>{S.mode='ready';S.start=9;begin();let n=0,k=0;while(S.mode==='play'&&n++<40000){if(n%7===0)press(['left','right','cw','ccw'][(k=k*5+3)%4]);if(n%7===3){lift('left');lift('right')}tick();if(settings.effects&&n%10===0)fxFrame(.016)}T(80);return [n,S.score,S.lines,S.board.join('')].join()};
-const a=sim();toggleEffects();const b=sim();ok('演出中もルールと結果が同一',a===b,a.slice(0,12));
+const a=sim();toggleEffects();const b=sim();ok('演出中もルールと結果が同一',a===b,a.slice(0,12));toggleEffects();S.mode='ready';setRule('modern');{const a=sim();toggleEffects();const b=sim();ok('モダンも演出中にルールと結果が同一',a===b&&S.rule==='modern',a.slice(0,12));toggleEffects();}S.mode='ready';setRule('classic');toggleEffects();
 S.mode='play';S.board.fill(0);for(let y=16;y<20;y++)for(let x=0;x<9;x++)S.board[y*W+x]=2;set(6,1,9,18);lock();T(60);fxFrame(.016);ok('演出中の4行消し',FX.parts.length>50&&FX.parts.length<=MAX&&FX.words.length>0,FX.parts.length);ok('4行消しの光の帯と閃光',FX.beams.length===4&&FX.flash>0&&FX.shake>0,FX.beams.length);for(let i=0;i<120;i++)fxFrame(.016);ok('光の帯と閃光は消える',!FX.beams.length&&FX.flash<.01&&FX.shake<.3,FX.beams.length);{const r=Math.random;Math.random=()=>.1;FX.parts=[];S.mode='over';S.repeat=1;set(0,0,5,1);S.repeat=1;for(let i=0;i<30;i++)fxFrame(.001);Math.random=r;ok('ゲームオーバー後に落下の残光が残らない',!FX.parts.length,FX.parts.length);}
 toggleEffects();ok('演出オフで停止',!FX.parts.length&&!FX.beams.length&&!document.documentElement.classList.contains('fx'));}catch(e){out.push('FAIL '+e.stack)}
 

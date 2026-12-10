@@ -15,6 +15,7 @@
 <div class="stage"><main class="machine">
 <section class="l" aria-label="得点">
 <h1><span>フォー</span><span>フォールド</span></h1>
+<div class="next only-modern"><div class="cap">ホールド</div><canvas class="mini" id="hold"></canvas></div>
 <dl>
 <div><dt>スコア</dt><dd class="num" id="score">0</dd></div>
 <div><dt>ハイスコア</dt><dd class="num" id="best">0</dd></div>
@@ -22,7 +23,7 @@
 <div><dt>レベル</dt><dd class="num" id="level">0</dd></div>
 </dl>
 <ul class="keys">
-<li><b>← →</b>移動</li><li><b>↑ / X</b>右回転</li><li><b>Z</b>左回転</li><li><b>↓</b>速く落とす</li><li><b>P</b>一時停止</li><li><b>M</b>音</li><li><b>E</b>演出</li>
+<li><b>← →</b>移動</li><li><b>↑ / X</b>右回転</li><li><b>Z</b>左回転</li><li><b>↓</b>速く落とす</li><li class="only-modern"><b>Space</b>ハードドロップ</li><li class="only-modern"><b>C</b>ホールド</li><li><b>P</b>一時停止</li><li><b>M</b>音</li><li><b>E</b>演出</li>
 </ul>
 </section>
 <div class="well">
@@ -30,6 +31,7 @@
 <div class="panel" id="panel">
 <div class="top"><h2 class="head" id="head"></h2><button id="lang"></button></div>
 <p id="msg" role="status"></p>
+<div class="rule" role="group" aria-label="ルール"><button id="classic">クラシック</button><button id="modern">モダン</button></div>
 <div class="step" id="step"><button id="minus" aria-label="開始レベルを下げる">−</button><span id="from"></span><button id="plus" aria-label="開始レベルを上げる">＋</button></div>
 <label class="seed" id="seedrow">シード<input id="seed" maxlength="6" aria-describedby="used" placeholder="ランダム" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"></label>
 <p id="used" role="status"></p>
@@ -44,16 +46,20 @@
 <div class="next"><div class="cap">次</div><canvas class="mini" id="next"></canvas></div>
 <dl class="match">
 <div><dt title="全ラインのうち4ライン消しで消した割合">4ライン率</dt><dd class="num" id="quadrate"></dd></div>
-<div><dt title="最後にI(棒)が出てからのブロック数">I待ち</dt><dd class="num" id="drought"></dd></div>
-<div><dt title="最後の4ライン消し以降に、それ以外で消したライン数">バーン</dt><dd class="num" id="burn"></dd></div>
+<div class="only-classic"><dt title="最後にI(棒)が出てからのブロック数">I待ち</dt><dd class="num" id="drought"></dd></div>
+<div class="only-classic"><dt title="最後の4ライン消し以降に、それ以外で消したライン数">バーン</dt><dd class="num" id="burn"></dd></div>
+<div class="only-modern"><dt title="ラインを消したTスピンの回数">Tスピン</dt><dd class="num" id="spins"></dd></div>
+<div class="only-modern"><dt title="続けてラインを消している回数">コンボ</dt><dd class="num" id="combo"></dd></div>
 </dl>
 <div class="stats" id="stats" role="group" aria-label="ブロックの出現数"></div>
 <div class="btns"><button id="pause">一時停止</button><button id="sound"></button></div>
 </section>
 <div class="pad" id="pad">
+<button data-k="hold" class="only-modern" aria-label="ホールド"><svg viewBox="0 0 30 30"><path d="M5 10h18l-5-5M25 20H7l5 5"/></svg></button>
 <button data-k="left" aria-label="左へ"><svg viewBox="0 0 30 30"><path d="M19 5 9 15l10 10"/></svg></button>
 <button data-k="right" aria-label="右へ"><svg viewBox="0 0 30 30"><path d="m11 5 10 10-10 10"/></svg></button>
 <button data-k="down" aria-label="速く落とす"><svg viewBox="0 0 30 30"><path d="m5 11 10 10 10-10"/></svg></button>
+<button data-k="hard" class="only-modern" aria-label="ハードドロップ"><svg viewBox="0 0 30 30"><path d="M15 3v17M7 12l8 8 8-8M5 26h20"/></svg></button>
 <button data-k="ccw" aria-label="左回転"><svg viewBox="0 0 30 30"><path transform="matrix(-1 0 0 1 30 0)" d="M24 17a9.500 9.500 0 1 1-3-9M22 2v7h-7"/></svg></button>
 <button data-k="cw" aria-label="右回転"><svg viewBox="0 0 30 30"><path d="M24 17a9.500 9.500 0 1 1-3-9M22 2v7h-7"/></svg></button>
 </div>

@@ -1,5 +1,5 @@
 // ゲームオーバー時の結果画像と、Xへの共有
-import { SHAPES, TONE, W, cells } from './rules.js';
+import { SHAPES, MODERN, TONE, W, cells } from './rules.js';
 import { settings } from './settings.js';
 import { S, best } from './game.js';
 import { block, colours } from './draw.js';
@@ -13,7 +13,7 @@ const CELL = 30, NUM = '"Press Start 2P",monospace', TEXT = 'DotGothic16,"Hiragi
 let card = null;
 export const shareNote = () => card?.note ?? '';
 
-const key = () => [settings.lang, S.seed, S.score, S.lines, S.level, S.stats.join('')].join();
+const key = () => [settings.lang, S.rule, S.seed, S.score, S.lines, S.level, S.stats.join('')].join();
 
 export function prepare() {
   if (card?.key === key()) return card;
@@ -30,7 +30,8 @@ const fonts = () => Promise.all([
   document.fonts?.load(`24px ${TEXT}`, labels().join('')),
 ]).catch(() => {});
 
-const labels = () => ['フォーフォールド', 'ゲームオーバー', 'スコア', 'ライン', 'レベル', '開始レベル', '4ライン率', '4ライン消し', '最長I待ち', 'ハイスコア', 'ハイスコア更新！', 'シード'].map(t);
+const labels = () => ['フォーフォールド', 'ゲームオーバー', 'スコア', 'ライン', 'レベル', '開始レベル', '4ライン率', '4ライン消し', '最長I待ち', 'ハイスコア', 'ハイスコア更新！', 'シード', 'Tスピン', '最大コンボ', 'クラシック', 'モダン'].map(t);
+const modern = () => S.rule === 'modern';
 
 export function paint() {
   const cv = document.createElement('canvas');
@@ -62,8 +63,9 @@ export function paint() {
 
   // 見出しと得点
   const L = 450, R = 1140;
-  const [title, over, score, lines, level, start, rate, quads, longest, high, record, seed] = labels();
+  const [title, over, score, lines, level, start, rate, quads, longest, high, record, seed, spins, combo, classic, mod] = labels();
   text(title, L, 88, 44);
+  text(modern() ? mod : classic, L + c.measureText(title).width + 18, 86, 22, { color: '#ffffffc0' }); // ルール
   text(over, R, 88, 28, { align: 'right', color: '#ffffffc0' });
   c.fillStyle = edge; c.fillRect(L, 112, R - L, 4);
   text(score, L, 168, 26);
@@ -88,7 +90,8 @@ export function paint() {
   // 統計の箱 3×2
   const boxes = [
     [lines, S.lines], [level, S.level], [start, S.start],
-    [rate, S.lines ? `${Math.round(S.quad / S.lines * 100)}%` : '--'], [quads, S.quad / 4], [longest, S.longest],
+    [rate, S.lines ? `${Math.round(S.quad / S.lines * 100)}%` : '--'],
+    ...modern() ? [[spins, S.spins], [combo, S.maxcombo]] : [[quads, S.quad / 4], [longest, S.longest]],
   ];
   const gap = 16, bw = (R - L - gap * 2) / 3, bh = 88;
   boxes.forEach(([label, value], i) => {
@@ -102,10 +105,10 @@ export function paint() {
 
   // ブロックごとの出現数
   const pw = (R - L) / 7, s = 12;
-  SHAPES.forEach((rot, i) => {
-    const p = rot[0], xs = p.map(q => q[0]), cx = L + pw * i + pw / 2;
+  (modern() ? MODERN : SHAPES).forEach((rot, i) => {
+    const p = rot[0], xs = p.map(q => q[0]), top = Math.min(...p.map(q => q[1])), cx = L + pw * i + pw / 2;
     const ox = cx - (Math.max(...xs) - Math.min(...xs) + 1) * s / 2 - Math.min(...xs) * s;
-    for (const [x, y] of p) block(c, ox + x * s, 512 + y * s, s, TONE[i], col);
+    for (const [x, y] of p) block(c, ox + x * s, 512 + (y - top) * s, s, TONE[i], col);
     text(String(S.stats[i]), cx, 572, 18, { font: NUM, align: 'center' });
   });
 
@@ -117,13 +120,13 @@ export function paint() {
 }
 
 // 得点が上限(999999)に届いたか
-const maxout = () => S.score >= 999999;
+const maxout = () => !modern() && S.score >= 999999; // 上限はクラシックだけ
 
 export function message() {
   const ja = settings.lang === 'ja', mx = maxout() ? ' MAXOUT！' : '';
   const line = ja
-    ? `フォーフォールドで${S.score}点！${mx} ${S.lines}ライン レベル${S.level}${S.seed ? ` シード${S.seed}` : ''}`
-    : `I scored ${S.score} in Fourfold!${mx.replace('！', '!')} ${S.lines} lines, level ${S.level}${S.seed ? `, seed ${S.seed}` : ''}`;
+    ? `フォーフォールド${modern() ? '(モダン)' : ''}で${S.score}点！${mx} ${S.lines}ライン レベル${S.level}${S.seed ? ` シード${S.seed}` : ''}`
+    : `I scored ${S.score} in Fourfold${modern() ? ' (Modern)' : ''}!${mx.replace('！', '!')} ${S.lines} lines, level ${S.level}${S.seed ? `, seed ${S.seed}` : ''}`;
   return `${line}\n#Fourfold ${SITE}`;
 }
 

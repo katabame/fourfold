@@ -72,6 +72,8 @@ export function fxClear(n) {
   FX.flash = Math.max(FX.flash, [0, 0, .06, .12, .38][n]);
   if (n === 4) { FX.words.push({ s: 'FOURFOLD!', age: 0 }); FX.drop = 14; FX.kick = .6; }
 }
+// モダンモードの技の名前(Tスピン、連続ボーナス、コンボ、全消し)
+export function fxWord(s) { if (settings.effects) FX.words.push({ s, age: 0 }); }
 // 消えるマスがそのまま光の粒になる
 export function fxWipe() {
   if (!settings.effects) return;
