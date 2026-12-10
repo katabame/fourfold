@@ -13,7 +13,7 @@ const CELL = 30, NUM = '"Press Start 2P",monospace', TEXT = 'DotGothic16,"Hiragi
 let card = null;
 export const shareNote = () => card?.note ?? '';
 
-const key = () => [settings.lang, S.rule, S.seed, S.score, S.lines, S.level, S.stats.join('')].join();
+const key = () => [settings.lang, S.rule, S.won, S.seed, S.score, S.lines, S.level, S.stats.join('')].join();
 
 export function prepare() {
   if (card?.key === key()) return card;
@@ -30,8 +30,8 @@ const fonts = () => Promise.all([
   document.fonts?.load(`24px ${TEXT}`, labels().join('')),
 ]).catch(() => {});
 
-const labels = () => ['フォーフォールド', 'ゲームオーバー', 'スコア', 'ライン', 'レベル', '開始レベル', '4ライン率', '4ライン消し', '最長I待ち', 'ハイスコア', 'ハイスコア更新！', 'シード', 'Tスピン', '最大コンボ', 'クラシック', 'モダン'].map(t);
-const modern = () => S.rule === 'modern';
+const labels = () => ['フォーフォールド', 'ゲームオーバー', 'スコア', 'ライン', 'レベル', '開始レベル', '4ライン率', '4ライン消し', '最長I待ち', 'ハイスコア', 'ハイスコア更新！', 'シード', 'Tスピン', '最大コンボ', 'クラシック', 'モダン', 'ローグライク', 'ステージ', '強化', '全ステージクリア！'].map(t);
+const modern = () => S.rule !== 'classic', rogue = () => S.rule === 'rogue';
 
 export function paint() {
   const cv = document.createElement('canvas');
@@ -63,10 +63,10 @@ export function paint() {
 
   // 見出しと得点
   const L = 450, R = 1140;
-  const [title, over, score, lines, level, start, rate, quads, longest, high, record, seed, spins, combo, classic, mod] = labels();
+  const [title, over, score, lines, level, start, rate, quads, longest, high, record, seed, spins, combo, classic, mod, rog, stg, perks, won] = labels();
   text(title, L, 88, 44);
-  text(modern() ? mod : classic, L + c.measureText(title).width + 18, 86, 22, { color: '#ffffffc0' }); // ルール
-  text(over, R, 88, 28, { align: 'right', color: '#ffffffc0' });
+  text(rogue() ? rog : modern() ? mod : classic, L + c.measureText(title).width + 18, 86, 22, { color: '#ffffffc0' }); // ルール
+  text(S.won ? won : over, R, 88, 28, { align: 'right', color: S.won ? '#ffd84a' : '#ffffffc0' });
   c.fillStyle = edge; c.fillRect(L, 112, R - L, 4);
   text(score, L, 168, 26);
   // ハイスコア。更新したときは今回のスコアと同じなので、代わりに更新を知らせる
@@ -88,7 +88,10 @@ export function paint() {
   }
 
   // 統計の箱 3×2
-  const boxes = [
+  const boxes = rogue() ? [
+    [stg, `${S.stage}/10`], [lines, S.lines], [perks, S.perks.length],
+    [rate, S.lines ? `${Math.round(S.quad / S.lines * 100)}%` : '--'], [spins, S.spins], [combo, S.maxcombo],
+  ] : [
     [lines, S.lines], [level, S.level], [start, S.start],
     [rate, S.lines ? `${Math.round(S.quad / S.lines * 100)}%` : '--'],
     ...modern() ? [[spins, S.spins], [combo, S.maxcombo]] : [[quads, S.quad / 4], [longest, S.longest]],
@@ -125,8 +128,8 @@ const maxout = () => !modern() && S.score >= 999999; // 上限はクラシック
 export function message() {
   const ja = settings.lang === 'ja', mx = maxout() ? ' MAXOUT！' : '';
   const line = ja
-    ? `フォーフォールド${modern() ? '(モダン)' : ''}で${S.score}点！${mx} ${S.lines}ライン レベル${S.level}${S.seed ? ` シード${S.seed}` : ''}`
-    : `I scored ${S.score} in Fourfold${modern() ? ' (Modern)' : ''}!${mx.replace('！', '!')} ${S.lines} lines, level ${S.level}${S.seed ? `, seed ${S.seed}` : ''}`;
+    ? `フォーフォールド${rogue() ? '(ローグライク)' : modern() ? '(モダン)' : ''}で${S.score}点！${mx} ${rogue() ? (S.won ? '全10ステージクリア！' : `ステージ${S.stage}まで到達`) : `${S.lines}ライン レベル${S.level}`}${S.seed ? ` シード${S.seed}` : ''}`
+    : `I scored ${S.score} in Fourfold${rogue() ? ' (Roguelike)' : modern() ? ' (Modern)' : ''}!${mx.replace('！', '!')} ${rogue() ? (S.won ? 'Cleared all 10 stages!' : `Reached stage ${S.stage}`) : `${S.lines} lines, level ${S.level}`}${S.seed ? `, seed ${S.seed}` : ''}`;
   return `${line}\n#Fourfold ${SITE}`;
 }
 

@@ -37,12 +37,16 @@ export function bagged(seed) {
   n = Math.imul(n ^ n >>> 16, 0x45d9f3b) >>> 0; // シードの近い値でも順番がばらけるように混ぜる
   return { rng: n || 1, bag: [] };
 }
+// 0以上n未満の整数。32ビットのxorshiftで q.rng を進める
+export function roll(q, n) {
+  q.rng ^= q.rng << 13; q.rng ^= q.rng >>> 17; q.rng ^= q.rng << 5; q.rng >>>= 0;
+  return q.rng % n;
+}
 export function pick(q) {
   if (!q.bag.length) {
     const b = [0, 1, 2, 3, 4, 5, 6];
     for (let i = 6; i > 0; i--) {
-      q.rng ^= q.rng << 13; q.rng ^= q.rng >>> 17; q.rng ^= q.rng << 5; q.rng >>>= 0; // 32ビットのxorshift
-      const j = q.rng % (i + 1);
+      const j = roll(q, i + 1);
       [b[i], b[j]] = [b[j], b[i]];
     }
     q.bag = b;

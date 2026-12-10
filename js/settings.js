@@ -7,7 +7,7 @@ export const settings = {
   muted: store.get('muted', false) === true,
   effects: store.get('effects', false) === true,
   track: Math.max(0, Number(store.get('track', 0)) || 0), // 曲の番号(audio.js の TRACKS)
-  rule: store.get('rule', 'classic') === 'modern' ? 'modern' : 'classic', // 次に始めるゲームのルール
+  rule: ['modern', 'rogue'].includes(store.get('rule', '')) ? store.get('rule', '') : 'classic', // 次に始めるゲームのルール
   lang: saved === 'ja' || saved === 'en' ? saved : /^ja/i.test(navigator.language) ? 'ja' : 'en',
 };
 

@@ -1,7 +1,7 @@
 // キーボード、画面のボタン、タッチ操作
 import { $ } from './util.js';
 import { settings, save } from './settings.js';
-import { S, press, lift, pause, go, begin, setStart, setRule, clearSeedError } from './game.js';
+import { S, press, lift, pause, go, begin, setStart, setRule, choose, clearSeedError } from './game.js';
 import { wake, TRACKS } from './audio.js';
 import { toggleEffects } from './fx.js';
 import { toggleLang } from './i18n.js';
@@ -38,6 +38,7 @@ addEventListener('keydown', e => {
   else if (e.code === 'KeyM') mute();
   else if (e.code === 'KeyN') nextTrack();
   else if (e.code === 'KeyE') toggleEffects();
+  else if (S.mode === 'pick' && /^Digit[1-3]$/.test(e.code)) choose(e.code.slice(-1) - 1);
   else if (S.mode === 'play') press(k);
   else if (e.code === 'Enter') go();
   else if (k === 'left' || k === 'right') setStart(k === 'left' ? -1 : 1);
@@ -69,6 +70,8 @@ $('again').onclick = begin;
 $('share').onclick = () => share().finally(render);
 $('classic').onclick = () => setRule('classic');
 $('modern').onclick = () => setRule('modern');
+$('rogue').onclick = () => setRule('rogue');
+$('offers').onclick = e => { const b = e.target.closest('button'); if (b) choose(Number(b.dataset.i)); };
 $('minus').onclick = () => setStart(-1);
 $('plus').onclick = () => setStart(1);
 $('pause').onclick = () => pause();

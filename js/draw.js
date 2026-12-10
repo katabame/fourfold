@@ -49,7 +49,7 @@ function crystal(c, x, y, s, t, col) {
 }
 
 // 出現時の向き。モダンモードはそのルールの向きで見せる
-const pose = t => (S.rule === 'modern' ? MODERN : SHAPES)[t][0];
+const pose = t => (S.rule === 'classic' ? SHAPES : MODERN)[t][0];
 // 小さなブロックを幅w、高さhの枠の中央に描く
 function piece(c, t, x0, y0, w, h, dim = false) {
   const p = pose(t), xs = p.map(q => q[0]), ys = p.map(q => q[1]), s = Math.min(w / 4, h / 2);
@@ -68,9 +68,9 @@ export function mini(cv, t, dim) {
 export function queue(cv, list) {
   const [c, w, h] = fit(cv);
   if (!w) return;
-  const n = Math.max(1, Math.min(list.length, Math.floor((h / (w / 2) - 1) / .8 + 1.01))); // 1個目は高さw/2、2個目からはその0.8倍
-  for (let i = 0, y = 0; i < n; i++) {
-    const k = i ? .8 : 1, sh = h / (1 + (n - 1) * .8) * k;
+  const slots = Math.max(1, Math.floor((h / (w / 2) - 1) / .8 + 1.01)); // 1個目は高さw/2、2個目からはその0.8倍
+  for (let i = 0, y = 0; i < Math.min(slots, list.length); i++) {
+    const k = i ? .8 : 1, sh = h / (1 + (slots - 1) * .8) * k;
     const bw = w * k * .8, bh = sh * .72; // 隣のブロックとくっついて見えないよう、枠の中に余白をとる
     piece(c, list[i], (w - bw) / 2, y + (sh - bh) / 2, bw, bh);
     y += sh;

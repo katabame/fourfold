@@ -124,8 +124,49 @@ S.board.fill(0);for(let x=0;x<W;x++)S.board[0*W+x]=x===4?0:2;for(let y=1;y<20;y+
 $('lang').click();for(const m of ['ready','play','pause','over']){S.mode=m;render();ok('モダンの英語に日本語残りなし '+m,!jp().length,jp().join('/'))}ok('英語の投稿文',share.message().includes('(Modern)'));$('lang').click();}
 {press('hold');S.mode='ready';setRule('classic');$('seed').value='';begin();const t=S.piece.t;tap('hold');tap('hard');ok('クラシックではホールドとハードドロップは効かない',S.piece&&S.piece.t===t&&S.piece.y<3&&S.hold===-1,JSON.stringify(S.piece));}
 }catch(e){out.push('FAIL '+e.stack)}
+// ローグライクモード
+try{settings.lang='ja';settings.effects=false;S.mode='ready';$('rogue').click();
+const root=document.documentElement,shown=e=>getComputedStyle(e).display!=='none'&&e.getClientRects().length>0;
+const {STAGES,PERKS}=await import('../js/rules.js');
+const M=(t,r,x,y)=>{S.piece={t,r,x,y,m:1};S.fall=S.lockt=S.resets=S.twist=0;S.lowest=y;};
+const tap=(k,n=1)=>{press(k);T(n);lift(k)};
+const drain=()=>{let n=0;while(S.clearing.length&&n++<99)tick()};
+// 一番下の段を1マス残して埋め、Iを縦にしてその穴へ落とす
+const line=()=>{for(let x=0;x<W;x++)S.board[19*W+x]=x===9?0:2;M(6,1,8,10);press('down');let n=0;while(S.mode==='play'&&S.board[19*W+9]===0&&n++<200)T(1);lift('down');drain()};
+ok('ローグライクを選べる',S.rule==='rogue'&&root.classList.contains('rogue')&&$('step').hidden&&$('rogue').getAttribute('aria-pressed')==='true');
+$('seed').value='123456';begin();
+ok('ステージ1から',S.stage===1&&S.level===1&&$('stage').textContent==='1/10'&&$('quota').textContent==='0/4'&&$('left').textContent==='18',$('stage').textContent+' '+$('quota').textContent+' '+$('left').textContent);
+ok('最初は操作の強化なし',!shown($('hold'))&&![...$('pad').children].some(b=>b.dataset.k==='hard'&&getComputedStyle(b).display!=='none')&&S.peek===1&&!game.ghost());
+{S.board.fill(0);M(0,0,4,5);const t=S.piece.t;tap('hold');tap('hard');ok('ホールドとハードドロップは効かない',S.piece.t===t&&S.piece.y<8&&S.hold===-1,JSON.stringify(S.piece));}
+{S.board.fill(0);M(6,3,0,10);tap('cw');ok('壁蹴りなしでは壁際で回らない',S.piece.r===3,S.piece.r);}
+{const a=[];for(let i=0;i<28;i++){a.push(S.piece.t);S.board.fill(0);spawn();}const bags=[0,7,14,21].map(i=>a.slice(i,i+7).sort().join(''));ok('最初は袋なしの抽選',bags.some(b=>b!=='0123456'),a.join(''));}
+S.board.fill(0);S.used=0;S.got=3;line();
+ok('ノルマを満たすとステージクリア',S.mode==='pick'&&S.offers.length===3&&new Set(S.offers).size===3&&!$('panel').hidden,S.mode+' '+S.got);
+ok('強化の候補が画面に出る',$('offers').children.length===3&&shown($('offers'))&&!shown($('go'))&&$('head').textContent.includes('1'),$('head').textContent);
+S.offers=['hold','hard','ghost'];render();$('offers').children[0].click();
+ok('強化を選ぶと次のステージ',S.mode==='play'&&S.stage===2&&S.perks.includes('hold')&&S.used===0&&S.got===0&&$('quota').textContent==='0/6',S.stage);
+{S.board.fill(0);M(0,0,4,5);const t=S.piece.t;tap('hold');ok('取ったホールドが使える',S.hold===t&&shown($('hold')),S.hold);}
+S.board.fill(0);S.got=5;line();S.offers=['ghost','kick','bag'];render();dispatchEvent(new KeyboardEvent('keydown',{code:'Digit2'}));ok('数字キーで選べる',S.stage===3&&S.perks.includes('kick'),S.mode+' '+S.stage);
+{S.board.fill(0);M(6,3,0,10);tap('cw');ok('壁蹴りを取ると壁際で回る',S.piece.r===0&&S.piece.x===1);}
+S.board.fill(0);S.used=game.budget()-1;S.got=0;M(3,0,0,15);press('down');T(60);lift('down');ok('置ける数を使い切ると終了',S.mode==='curtain',S.mode+' '+S.used);T(80);
+S.mode='ready';$('seed').value='123456';begin();S.charm=1;S.board.fill(0);S.used=game.budget()-1;M(3,0,0,15);press('down');T(60);lift('down');
+ok('お守りで盤を空にしてやり直す',S.mode==='play'&&S.charm===0&&S.used===0&&!S.board.some(Boolean),S.mode+' '+S.charm+' '+S.used);
+{S.mode='pick';S.board.fill(0);for(let i=0;i<W;i++){S.board[19*W+i]=2;S.board[14*W+i]=2;}S.offers=['sweep'];game.choose(0);ok('片付けで下4段が消える',S.board.slice(15*W,18*W).every(v=>!v)&&S.board.slice(19*W).every(v=>!v)&&S.board.slice(18*W,19*W).every(v=>v===2),S.board.join(''));
+S.mode='pick';S.offers=['spare'];game.choose(0);ok('予備で置ける数が6増える',game.budget()===STAGES[S.stage-1].pieces+6,game.budget());
+S.mode='pick';S.offers=['peek'];game.choose(0);ok('先読みで次が3個',S.peek===3);}
+{S.mode='pick';S.stage=4;S.board.fill(0);S.offers=['grace'];game.choose(0);const rows=[16,17,18,19].map(y=>S.board.slice(y*W,y*W+W));ok('ステージ5は邪魔な段が4段',S.stage===5&&rows.every(r=>r.filter(v=>v===4).length===9&&r.includes(0)),rows.map(r=>r.join('')).join('/'));}
+{S.mode='pick';S.stage=9;S.board.fill(0);S.offers=['slow'];game.choose(0);S.board.fill(0);S.used=7;M(3,0,0,15);press('down');let n=0;while(S.used===7&&n++<99)T(1);lift('down');ok('ステージ10は8個ごとに1段せり上がる',S.board.slice(19*W).filter(v=>v===4).length===9,S.board.slice(19*W).join(''));
+S.got=STAGES[9].lines-1;S.board.fill(0);line();ok('10ステージを越えるとクリア',S.mode==='over'&&S.won&&$('head').textContent==='全ステージクリア！',S.mode+' '+$('head').textContent);
+const m=share.message();ok('投稿文にローグライクとクリア',m.includes('(ローグライク)')&&m.includes('全10ステージクリア'),m);const b=await share.prepare().blob;ok('ローグライクの結果画像',b.type==='image/png'&&b.size>1000);
+ok('ハイスコアはルールごと',store.get('best-rogue',0)===game.best,store.get('best-rogue',0)+'/'+game.best);}
+{const jp=()=>{const o=[];const w=document.createTreeWalker(document.querySelector('.stage'),4);while(w.nextNode())o.push(w.currentNode.data);document.querySelectorAll('.stage *').forEach(e=>['aria-label','title','placeholder'].forEach(a=>o.push(e.getAttribute(a)||'')));return o.filter(s=>/[ぁ-んァ-ヶ一-龠]/.test(s)&&!/^日本/.test(s))};
+$('lang').click();for(const m of ['ready','play','pause','over','pick']){S.mode=m;if(m==='pick')S.offers=PERKS.slice(0,3).map(p=>p.id);render();ok('ローグライクの英語に日本語残りなし '+m,!jp().length,jp().join('/'))}
+for(const p of PERKS){S.mode='pick';S.offers=[p.id];render();ok('強化の英訳 '+p.id,!jp().length,jp().join('/'))}
+S.won=false;S.mode='over';ok('英語の投稿文',share.message().includes('(Roguelike)'));$('lang').click();}
+S.mode='ready';setRule('classic');
+}catch(e){out.push('FAIL '+e.stack)}
 try{settings.lang='ja';settings.effects=false;$('seed').value='123456';const sim=()=>{S.mode='ready';S.start=9;begin();let n=0,k=0;while(S.mode==='play'&&n++<40000){if(n%7===0)press(['left','right','cw','ccw'][(k=k*5+3)%4]);if(n%7===3){lift('left');lift('right')}tick();if(settings.effects&&n%10===0)fxFrame(.016)}T(80);return [n,S.score,S.lines,S.board.join('')].join()};
-const a=sim();toggleEffects();const b=sim();ok('演出中もルールと結果が同一',a===b,a.slice(0,12));toggleEffects();S.mode='ready';setRule('modern');{const a=sim();toggleEffects();const b=sim();ok('モダンも演出中にルールと結果が同一',a===b&&S.rule==='modern',a.slice(0,12));toggleEffects();}S.mode='ready';setRule('classic');toggleEffects();
+const a=sim();toggleEffects();const b=sim();ok('演出中もルールと結果が同一',a===b,a.slice(0,12));toggleEffects();S.mode='ready';setRule('modern');{const a=sim();toggleEffects();const b=sim();ok('モダンも演出中にルールと結果が同一',a===b&&S.rule==='modern',a.slice(0,12));toggleEffects();}S.mode='ready';setRule('rogue');{const a=sim();toggleEffects();const b=sim();ok('ローグライクも演出中にルールと結果が同一',a===b&&S.rule==='rogue',a.slice(0,12));toggleEffects();}S.mode='ready';setRule('classic');toggleEffects();
 S.mode='play';S.board.fill(0);for(let y=16;y<20;y++)for(let x=0;x<9;x++)S.board[y*W+x]=2;set(6,1,9,18);lock();T(60);fxFrame(.016);ok('演出中の4行消し',FX.parts.length>50&&FX.parts.length<=MAX&&FX.words.length>0,FX.parts.length);ok('4行消しの光の帯と閃光',FX.beams.length===4&&FX.flash>0&&FX.shake>0,FX.beams.length);for(let i=0;i<120;i++)fxFrame(.016);ok('光の帯と閃光は消える',!FX.beams.length&&FX.flash<.01&&FX.shake<.3,FX.beams.length);{const r=Math.random;Math.random=()=>.1;FX.parts=[];S.mode='over';S.repeat=1;set(0,0,5,1);S.repeat=1;for(let i=0;i<30;i++)fxFrame(.001);Math.random=r;ok('ゲームオーバー後に落下の残光が残らない',!FX.parts.length,FX.parts.length);}
 toggleEffects();ok('演出オフで停止',!FX.parts.length&&!FX.beams.length&&!document.documentElement.classList.contains('fx'));}catch(e){out.push('FAIL '+e.stack)}
 

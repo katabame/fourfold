@@ -58,9 +58,20 @@ canvas.mini{display:block;width:100%;aspect-ratio:2/1}
 .pad{grid-area:pad;display:none;touch-action:none;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 /* ルールごとの部品。モダンモードはホールド、5個先までの「次」、ハードドロップとホールドのボタンを足す */
 :root:not(.modern) .only-modern,.modern .only-classic{display:none}
-.modern .pad{grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.modern .pad{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+/* ローグライクは、操作の強化を取るまでその部品を出さない */
+:root:not(.rogue) .only-rogue,.rogue .not-rogue,.rogue:not(.has-hold) .need-hold,.rogue:not(.has-hard) .need-hard{display:none}
+.panel.picking>:not(.top):not(#msg):not(#offers),.panel:not(.picking) #offers{display:none}
+.offers{display:grid;gap:8px}
+.offers button{display:grid;gap:2px;padding:8px;text-align:start}
+.offers b{font-weight:400;font-size:17px}
+.offers small{font-size:13px;line-height:1.3;color:#d0d0da}
+.offers kbd{font:inherit;color:#b4b4c0;margin-inline-end:6px}
 .modern #next{aspect-ratio:2/4.2}
-.rule{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.rogue.peek1 #next{aspect-ratio:2/1}
+.rogue.peek3 #next{aspect-ratio:2/2.6}
+.rule{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.rule button{font-size:14px;line-height:1.15;padding:2px}
 .rule [aria-pressed=true]{background:var(--ground);border-color:#fff}
 .pad button{min-height:64px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;display:grid;place-items:center}
 .pad svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:3.5;pointer-events:none}
@@ -77,7 +88,7 @@ canvas.mini{display:block;width:100%;aspect-ratio:2/1}
 .pad{display:grid}
 .keys{display:none}
 }
-@media(max-height:620px){.keys,.stats{display:none}.modern #next{aspect-ratio:2/2.6}}
+@media(max-height:620px){.keys,.stats{display:none}.modern:not(.peek1) #next{aspect-ratio:2/2.6}}
 @media(max-width:600px){
 .machine{--side:96px;--cell:min(34px,(100cqh - 112px)/20,(100cqw - var(--side) - 46px)/10);padding:12px;gap:10px;grid-template:"well l" auto "well r" 1fr "pad pad" auto/auto var(--side)}
 .pad{display:grid}
@@ -92,7 +103,9 @@ dt,.cap{font-size:13px}
 .match div{display:block;padding:0}
 .match dt{font-size:13px;white-space:nowrap}
 .next{padding:4px 8px}
-.modern #next{aspect-ratio:2/2.6}
+.modern:not(.peek1) #next{aspect-ratio:2/2.6}
+.rule{grid-template-columns:1fr 1fr}
+.rule #rogue{grid-column:1/-1}
 .modern .pad svg{width:24px;height:24px}
 .panel{padding:10px 8px;gap:8px}
 .head{font-size:17px}

@@ -59,5 +59,30 @@ export const DAS = 10, ARR = 2, LOCK = 30, RESETS = 15;
 // 1〜4ライン消し、Tスピン(0〜3ライン)、Tスピンミニ(0〜2ライン)、全消し(1〜4ライン)の基本点。レベル倍する
 export const MODERN_POINTS = { line: [0, 100, 300, 500, 800], spin: [400, 800, 1200, 1600], mini: [100, 200, 400], clear: [0, 800, 1200, 1800, 2000] };
 
+/* ローグライクモード。モダンの形と得点で遊び、操作は強化として1つずつ手に入れる */
+// 各ステージの目標。pieces 個のブロックを置くまでに lines ライン消す。level は落ちる速さ(モダンのレベル)
+// garbage: 始めに下から押し上げる邪魔な段の数。rise: その個数を置くごとに邪魔な段が1段せり上がる。5と10はボス
+export const STAGES = [
+  { lines: 4, pieces: 18, level: 1 }, { lines: 6, pieces: 24, level: 2 }, { lines: 8, pieces: 28, level: 3 },
+  { lines: 10, pieces: 34, level: 4 }, { lines: 10, pieces: 34, level: 5, garbage: 4, boss: true },
+  { lines: 12, pieces: 38, level: 6 }, { lines: 14, pieces: 42, level: 7 }, { lines: 16, pieces: 48, level: 8 },
+  { lines: 18, pieces: 52, level: 9 }, { lines: 20, pieces: 60, level: 10, rise: 8, boss: true },
+];
+// 強化。max は取れる回数。名前と説明は日本語の文で、英訳は i18n.js にある
+export const PERKS = [
+  { id: 'hold', max: 1, name: 'ホールド', text: 'C か Shift で、今のブロックを取っておける' },
+  { id: 'hard', max: 1, name: 'ハードドロップ', text: 'Space で、一番下まで一気に落とす' },
+  { id: 'ghost', max: 1, name: '影', text: '着地する位置が見える' },
+  { id: 'peek', max: 2, name: '先読み', text: '「次」が2個多く見える' },
+  { id: 'kick', max: 1, name: '壁蹴り', text: '壁際や床際でも、ずらして回せる' },
+  { id: 'bag', max: 1, name: '7種1袋', text: '7個ごとに7種類が1回ずつ出る' },
+  { id: 'slow', max: 3, name: 'ゆっくり', text: '落ちる速さが1レベル分遅くなる' },
+  { id: 'spare', max: 3, name: '予備', text: '各ステージで置けるブロックが6個増える' },
+  { id: 'sweep', max: 9, name: '片付け', text: '今の盤の下から4段を消す' },
+  { id: 'quad', max: 1, name: '上乗せ', text: '4ライン消しはノルマに2ライン多く数える' },
+  { id: 'charm', max: 2, name: 'お守り', text: '失敗しても1度だけ、盤を空にしてやり直せる' },
+  { id: 'grace', max: 2, name: '猶予', text: '接地してから固定するまでが0.25秒長くなる' },
+];
+
 // p.m があればモダンモードの形で数える
 export const cells = p => (p.m ? MODERN : SHAPES)[p.t][p.r].map(([x, y]) => [p.x + x, p.y + y]);
