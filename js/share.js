@@ -13,7 +13,7 @@ const CELL = 30, NUM = '"Press Start 2P",monospace', TEXT = 'DotGothic16,"Hiragi
 let card = null;
 export const shareNote = () => card?.note ?? '';
 
-const key = () => [settings.lang, S.rule, S.won, S.seed, S.score, S.lines, S.level, S.stats.join('')].join();
+const key = () => [settings.lang, S.rule, S.asc, S.won, S.seed, S.score, S.lines, S.level, S.stats.join('')].join();
 
 export function prepare() {
   if (card?.key === key()) return card;
@@ -30,7 +30,7 @@ const fonts = () => Promise.all([
   document.fonts?.load(`24px ${TEXT}`, labels().join('')),
 ]).catch(() => {});
 
-const labels = () => ['フォーフォールド', 'ゲームオーバー', 'スコア', 'ライン', 'レベル', '開始レベル', '4ライン率', '4ライン消し', '最長I待ち', 'ハイスコア', 'ハイスコア更新！', 'シード', 'Tスピン', '最大コンボ', 'クラシック', 'モダン', 'ローグライク', 'ステージ', '強化', '全ステージクリア！'].map(t);
+const labels = () => ['フォーフォールド', 'ゲームオーバー', 'スコア', 'ライン', 'レベル', '開始レベル', '4ライン率', '4ライン消し', '最長I待ち', 'ハイスコア', 'ハイスコア更新！', 'シード', 'Tスピン', '最大コンボ', 'クラシック', 'モダン', 'ローグライク', 'ステージ', '強化', '全ステージクリア！', 'アセンション'].map(t);
 const modern = () => S.rule !== 'classic', rogue = () => S.rule === 'rogue';
 
 export function paint() {
@@ -63,13 +63,13 @@ export function paint() {
 
   // 見出しと得点
   const L = 450, R = 1140;
-  const [title, over, score, lines, level, start, rate, quads, longest, high, record, seed, spins, combo, classic, mod, rog, stg, perks, won] = labels();
+  const [title, over, score, lines, level, start, rate, quads, longest, high, record, seed, spins, combo, classic, mod, rog, stg, perks, won, ascn] = labels();
   text(title, L, 88, 44);
   // 右上は2段にする。上にルール、下に結果。題名と重ならないよう、入りきらなければ字を小さくする
   const room = R - L - c.measureText(title).width - 24, end = S.won ? won : over;
   let size = 28;
   for (; size > 16; size -= 2) { c.font = `${size}px ${TEXT}`; if (c.measureText(end).width <= room) break; }
-  text(rogue() ? rog : modern() ? mod : classic, R, 50, 18, { align: 'right', color: '#ffffffa0' });
+  text(rogue() ? rog + (S.asc ? ` ${ascn} ${S.asc}` : '') : modern() ? mod : classic, R, 50, 18, { align: 'right', color: '#ffffffa0' });
   text(end, R, 90, size, { align: 'right', color: S.won ? '#ffd84a' : '#ffffffc0' });
   c.fillStyle = edge; c.fillRect(L, 112, R - L, 4);
   text(score, L, 168, 26);
@@ -132,8 +132,8 @@ const maxout = () => !modern() && S.score >= 999999; // 上限はクラシック
 export function message() {
   const ja = settings.lang === 'ja', mx = maxout() ? ' MAXOUT！' : '';
   const line = ja
-    ? `フォーフォールド${rogue() ? '(ローグライク)' : modern() ? '(モダン)' : ''}で${S.score}点！${mx} ${rogue() ? (S.won ? '全10ステージクリア！' : `ステージ${S.stage}まで到達`) : `${S.lines}ライン レベル${S.level}`}${S.seed ? ` シード${S.seed}` : ''}`
-    : `I scored ${S.score} in Fourfold${rogue() ? ' (Roguelike)' : modern() ? ' (Modern)' : ''}!${mx.replace('！', '!')} ${rogue() ? (S.won ? 'Cleared all 10 stages!' : `Reached stage ${S.stage}`) : `${S.lines} lines, level ${S.level}`}${S.seed ? `, seed ${S.seed}` : ''}`;
+    ? `フォーフォールド${rogue() ? `(ローグライク${S.asc ? ` アセンション${S.asc}` : ''})` : modern() ? '(モダン)' : ''}で${S.score}点！${mx} ${rogue() ? (S.won ? '全10ステージクリア！' : `ステージ${S.stage}まで到達`) : `${S.lines}ライン レベル${S.level}`}${S.seed ? ` シード${S.seed}` : ''}`
+    : `I scored ${S.score} in Fourfold${rogue() ? ` (Roguelike${S.asc ? ` Ascension ${S.asc}` : ''})` : modern() ? ' (Modern)' : ''}!${mx.replace('！', '!')} ${rogue() ? (S.won ? 'Cleared all 10 stages!' : `Reached stage ${S.stage}`) : `${S.lines} lines, level ${S.level}`}${S.seed ? `, seed ${S.seed}` : ''}`;
   return `${line}\n#Fourfold ${SITE}`;
 }
 

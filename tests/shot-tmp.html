@@ -1,0 +1,8 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Press+Start+2P&display=swap"><link rel="stylesheet" href="../css/style.css"><script type="module">
+for(const [k,v] of Object.entries({rule:'rogue',muted:true,lang:'ja',ascension:7,'ascension-max':7}))localStorage.setItem('fourfold-'+k,JSON.stringify(v));
+const page=new DOMParser().parseFromString(await (await fetch('../index.html')).text(),'text/html');
+document.body.append(page.getElementById('sky'),page.getElementById('sparks'),page.querySelector('.stage'));
+await import('../js/main.js');const g=await import('../js/game.js');const {render}=await import('../js/ui.js');
+if(location.hash==='#play'){g.begin();for(let i=0;i<60;i++)g.tick();render();}
+</script></head><body></body></html>

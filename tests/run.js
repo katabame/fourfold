@@ -165,6 +165,28 @@ for(const p of PERKS){S.mode='pick';S.offers=[p.id];render();ok('強化の英訳
 S.won=false;S.mode='over';ok('英語の投稿文',share.message().includes('(Roguelike)'));$('lang').click();}
 S.mode='ready';setRule('classic');
 }catch(e){out.push('FAIL '+e.stack)}
+// アセンション
+try{settings.lang='ja';S.mode='ready';setRule('rogue');const {STAGES,ASCENSIONS}=await import('../js/rules.js');
+const M=(t,r,x,y)=>{S.piece={t,r,x,y,m:1};S.fall=S.lockt=S.resets=S.twist=0;S.lowest=y;};
+const line=()=>{for(let x=0;x<W;x++)S.board[19*W+x]=x===9?0:2;M(6,1,8,10);press('down');let n=0;while(S.mode==='play'&&S.board[19*W+9]===0&&n++<200)T(1);lift('down');let k=0;while(S.clearing.length&&k++<99)tick()};
+const win=()=>{S.mode='pick';S.stage=9;S.offers=['spare'];game.choose(0);S.board.fill(0);S.got=game.quota()-1;line()};
+store.set('ascension-max',0);settings.ascension=0;render();ok('アセンションは解放前は選べない',$('step').hidden&&game.unlocked()===0);
+$('seed').value='123456';begin();win();ok('ステージ10を越えるとアセンション1が解放',S.won&&S.opened===1&&game.unlocked()===1&&settings.ascension===1&&$('msg').textContent.includes('アセンション 1'),$('msg').textContent);
+S.mode='ready';render();ok('解放後はアセンションを選べる',!$('step').hidden&&$('from').textContent.includes('アセンション 1')&&$('ascnote').textContent.includes(ASCENSIONS[0]),$('from').textContent);
+$('plus').click();ok('解放した段階より上は選べない',settings.ascension===1);$('minus').click();ok('0にも戻せる',settings.ascension===0&&$('ascnote').hidden);$('plus').click();
+$('seed').value='123456';begin();ok('選んだ段階で始まる',S.asc===1&&!$('ascrow').hidden&&$('asc').textContent==='1');
+win();ok('最高段階を越えると次が解放',game.unlocked()===2&&S.opened===2);
+{const m=share.message();ok('投稿文にアセンション',m.includes('アセンション1'),m);}
+// 段階ごとの変化
+store.set('ascension-max',10);settings.ascension=10;$('seed').value='123456';begin();
+ok('アセンション10: 置ける数とノルマ',game.budget()===STAGES[0].pieces-3&&game.quota()===STAGES[0].lines+2,game.budget()+'/'+game.quota());
+ok('アセンション6: ステージ1が邪魔な段2段から',[18,19].every(y=>S.board.slice(y*W,y*W+W).filter(v=>v===4).length===9)&&!S.board.slice(17*W,18*W).some(Boolean));
+S.board.fill(0);S.got=game.quota()-1;line();ok('アセンション4と8: 候補は2つでお守りなし',S.mode==='pick'&&S.offers.length===2&&!S.offers.includes('charm'),S.offers.join());
+{S.mode='pick';S.stage=4;S.offers=['slow'];game.choose(0);const junk=S.board.filter(v=>v===4).length;ok('アセンション1: ステージ5の邪魔な段は6段',junk>=6*9&&S.stage===5,junk);}
+{settings.lang='en';localize();const jp=()=>{const o=[];const w=document.createTreeWalker(document.querySelector('.stage'),4);while(w.nextNode())o.push(w.currentNode.data);document.querySelectorAll('.stage *').forEach(e=>['aria-label','title','placeholder'].forEach(a=>o.push(e.getAttribute(a)||'')));return o.filter(s=>/[ぁ-んァ-ヶ一-龠]/.test(s)&&!/^日本/.test(s))};
+for(let a=1;a<=10;a++){settings.ascension=a;S.mode='ready';render();ok('アセンション'+a+'の英訳',!jp().length,jp().join('/'))}S.mode='over';S.opened=3;render();ok('解放の英訳',!jp().length,jp().join('/'));S.opened=0;settings.lang='ja';localize();}
+store.set('ascension-max',0);settings.ascension=0;S.mode='ready';setRule('classic');
+}catch(e){out.push('FAIL '+e.stack)}
 try{settings.lang='ja';settings.effects=false;$('seed').value='123456';const sim=()=>{S.mode='ready';S.start=9;begin();let n=0,k=0;while(S.mode==='play'&&n++<40000){if(n%7===0)press(['left','right','cw','ccw'][(k=k*5+3)%4]);if(n%7===3){lift('left');lift('right')}tick();if(settings.effects&&n%10===0)fxFrame(.016)}T(80);return [n,S.score,S.lines,S.board.join('')].join()};
 const a=sim();toggleEffects();const b=sim();ok('演出中もルールと結果が同一',a===b,a.slice(0,12));toggleEffects();S.mode='ready';setRule('modern');{const a=sim();toggleEffects();const b=sim();ok('モダンも演出中にルールと結果が同一',a===b&&S.rule==='modern',a.slice(0,12));toggleEffects();}S.mode='ready';setRule('rogue');{const a=sim();toggleEffects();const b=sim();ok('ローグライクも演出中にルールと結果が同一',a===b&&S.rule==='rogue',a.slice(0,12));toggleEffects();}S.mode='ready';setRule('classic');toggleEffects();
 S.mode='play';S.board.fill(0);for(let y=16;y<20;y++)for(let x=0;x<9;x++)S.board[y*W+x]=2;set(6,1,9,18);lock();T(60);fxFrame(.016);ok('演出中の4行消し',FX.parts.length>50&&FX.parts.length<=MAX&&FX.words.length>0,FX.parts.length);ok('4行消しの光の帯と閃光',FX.beams.length===4&&FX.flash>0&&FX.shake>0,FX.beams.length);for(let i=0;i<120;i++)fxFrame(.016);ok('光の帯と閃光は消える',!FX.beams.length&&FX.flash<.01&&FX.shake<.3,FX.beams.length);{const r=Math.random;Math.random=()=>.1;FX.parts=[];S.mode='over';S.repeat=1;set(0,0,5,1);S.repeat=1;for(let i=0;i<30;i++)fxFrame(.001);Math.random=r;ok('ゲームオーバー後に落下の残光が残らない',!FX.parts.length,FX.parts.length);}

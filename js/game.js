@@ -1,6 +1,6 @@
 // ゲームの進行。1フレーム(1/60秒)ごとに tick() を呼ぶと、NES版と同じタイミングで進む
 import { $, store } from './util.js';
-import { W, H, SHAPES, MODERN, KICKS, KICKS_I, TONE, POINTS, MODERN_POINTS, DEMO, DAS, ARR, LOCK, RESETS, STAGES, PERKS, gravity, fallRate, firstGoal, cells } from './rules.js';
+import { W, H, SHAPES, MODERN, KICKS, KICKS_I, TONE, POINTS, MODERN_POINTS, DEMO, DAS, ARR, LOCK, RESETS, STAGES, PERKS, ASCENSIONS, gravity, fallRate, firstGoal, cells } from './rules.js';
 import { tidy, valid, seeded, randomSeed, deal, bagged, pick, roll } from './seed.js';
 import { settings, save } from './settings.js';
 import { audio, tone, chime, wake } from './audio.js';
@@ -38,7 +38,8 @@ export const fresh = (start, rule = settings.rule) => {
     hold: -1, swapped: false, lockt: 0, resets: 0, lowest: 0, twist: 0, combo: -1, b2b: false, maxcombo: 0, spins: 0,
     // ローグライクモードだけで使う。stage: 今のステージ(1〜10) used: このステージで置いた数 got: このステージのノルマに数えたライン数
     // perks: 取った強化のid offers: 選べる強化のid peek: 「次」が見える数 charm: 残りのお守り luck: 強化と邪魔な段の乱数 won: 全ステージを越えた
-    stage: 1, used: 0, got: 0, perks: [], offers: [], peek: 1, charm: 0, luck: { rng: 1, bag: [] }, won: false,
+    // asc: このランのアセンションの段階 opened: このランで新しく解放した段階(0はなし)
+    stage: 1, used: 0, got: 0, perks: [], offers: [], peek: 1, charm: 0, luck: { rng: 1, bag: [] }, won: false, asc: 0, opened: 0,
   };
 };
 // 開始レベルの範囲。次に始めるゲームのルールで決まる
@@ -70,7 +71,7 @@ export function begin() {
     S.sps = seeded(S.seed);
     S.next = deal(S.sps);
   }
-  if (S.rule === 'rogue') { S.goal = 1e9; startStage(); }
+  if (S.rule === 'rogue') { S.goal = 1e9; S.asc = Math.min(settings.ascension, unlocked()); startStage(); }
   release();
   das = 0;
   spawn();
@@ -302,7 +303,7 @@ function modernTick(hit) {
   // 重力。速く落とすと20倍の速さになり、1段1点
   const soft = held.down;
   S.repeat = soft ? 1 : 0;
-  const rate = fallRate(S.rule === 'rogue' ? Math.max(1, STAGES[S.stage - 1].level - count('slow')) : S.level);
+  const rate = fallRate(S.rule === 'rogue' ? Math.max(1, stage().level + (asc(3) ? 1 : 0) + (asc(10) ? 2 : 0) - count('slow')) : S.level);
   S.fall += soft ? Math.min(20, rate * 20) : rate;
   while (S.fall >= 1 - 1e-9) { // 1/3段ずつ足したときの丸め誤差を許す
     S.fall = Math.max(0, S.fall - 1);
@@ -311,7 +312,7 @@ function modernTick(hit) {
   }
   // 接地してから30フレーム動かさなければ固定する。延ばせる回数を使い切ったら、接地したところで固定する
   if (!grounded()) { S.lockt = 0; return; }
-  if (++S.lockt >= LOCK + 15 * count('grace') || S.resets >= RESETS) lock();
+  if (++S.lockt >= LOCK + 15 * count('grace') - (asc(9) ? 10 : 0) || S.resets >= RESETS) lock();
 }
 function glide() {
   if (shift(dir, 0)) { if (settings.effects) chime(S.piece.x); else tone(260, .03); fxMove(.04); }
@@ -340,6 +341,11 @@ export function pause(on = S.mode === 'play') {
 // 開始レベルを選ぶ。一時停止中に選んだレベルは「最初から」で使う
 export function setStart(d) {
   if (S.mode !== 'ready' && S.mode !== 'over' && S.mode !== 'pause') return;
+  if (settings.rule === 'rogue') { // ローグライクでは、同じ場所でアセンションの段階を選ぶ
+    settings.ascension = Math.min(unlocked(), Math.max(0, settings.ascension + d));
+    save('ascension');
+    return render();
+  }
   S.start = clampStart(S.start + d);
   if (S.mode === 'ready') use(fresh(S.start));
   render();
@@ -363,12 +369,19 @@ export const can = id => S.rule !== 'rogue' || count(id) > 0;
 const deck = () => S.rule === 'rogue' && !can('bag') ? roll(S.sps, 7) : pick(S.sps);
 export const stage = () => STAGES[S.stage - 1];
 // このステージで置けるブロックの数
-export const budget = () => stage().pieces + 6 * count('spare');
+export const budget = () => stage().pieces + 6 * count('spare') - (asc(2) ? 3 : 0);
+// このステージのノルマ
+export const quota = () => stage().lines + (asc(7) ? 2 : 0);
+// アセンションの段階 n 以上で遊んでいるか
+const asc = n => S.rule === 'rogue' && S.asc >= n;
+// 解放済みの一番上の段階
+export const unlocked = () => Math.min(ASCENSIONS.length, Number(store.get('ascension-max', 0)) || 0);
 
 function startStage() {
   S.used = S.got = 0;
   S.level = S.stage;
-  if (stage().garbage && rise(stage().garbage)) return end();
+  const junk = (stage().garbage ?? 0) + (asc(1) && S.stage === 5 ? 2 : 0) + (asc(6) && S.stage === 1 ? 2 : 0);
+  if (junk && rise(junk)) return end();
   fxLevel();
   fxWord(stage().boss ? `BOSS ${S.stage}` : `STAGE ${S.stage}`);
 }
@@ -387,22 +400,31 @@ function rise(n) {
 // 1個置いて消し終えたところで、ステージの終わりを調べる。次のブロックを出さないときは true
 function settle() {
   if (S.rule !== 'rogue' || S.mode !== 'play') return false;
-  if (S.got >= stage().lines) { clearStage(); return true; }
+  if (S.got >= quota()) { clearStage(); return true; }
   if (S.used >= budget()) { end(); return true; }
-  if (stage().rise && S.used % stage().rise === 0 && rise(1)) { end(); return true; }
+  const every = stage().rise && (asc(5) ? 6 : stage().rise);
+  if (every && S.used % every === 0 && rise(1)) { end(); return true; }
   return false;
 }
 function clearStage() {
   release();
   tone(1046, .3); tone(1318, .4, 'square', .05, (audio?.currentTime ?? 0) + .15);
-  if (S.stage === STAGES.length) { S.won = true; S.mode = 'over'; fxWord('ALL STAGES CLEAR'); }
+  if (S.stage === STAGES.length) {
+    S.won = true; S.mode = 'over'; fxWord('ALL STAGES CLEAR');
+    // 次の段階を解放し、次のランではそれを選んでおく
+    if (S.asc >= unlocked() && S.asc < ASCENSIONS.length) {
+      S.opened = S.asc + 1;
+      store.set('ascension-max', S.opened);
+      settings.ascension = S.opened; save('ascension');
+    }
+  }
   else { S.mode = 'pick'; S.offers = offer(); fxWord('STAGE CLEAR'); }
   render();
 }
 // 選べる強化を3つ、取れる回数が残っているものから重ならないように選ぶ
 function offer() {
-  const left = PERKS.filter(p => count(p.id) < p.max).map(p => p.id), out = [];
-  while (out.length < 3 && left.length) out.push(left.splice(roll(S.luck, left.length), 1)[0]);
+  const left = PERKS.filter(p => count(p.id) < p.max && !(p.id === 'charm' && asc(8))).map(p => p.id), out = [];
+  while (out.length < (asc(4) ? 2 : 3) && left.length) out.push(left.splice(roll(S.luck, left.length), 1)[0]);
   return out;
 }
 export function choose(i) {

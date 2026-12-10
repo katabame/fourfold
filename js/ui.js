@@ -1,9 +1,9 @@
 // 盤面の外側(得点、統計、開始画面、ボタン)の表示
 import { $ } from './util.js';
-import { SHAPES, NAMES, STAGES, PERKS } from './rules.js';
+import { SHAPES, NAMES, STAGES, PERKS, ASCENSIONS } from './rules.js';
 import { tidy, valid } from './seed.js';
 import { settings } from './settings.js';
-import { S, best, badSeed, can, budget, stage } from './game.js';
+import { S, best, badSeed, can, budget, quota, unlocked } from './game.js';
 import { colours, mini, queue } from './draw.js';
 import { t } from './i18n.js';
 import { prepare, shareNote } from './share.js';
@@ -40,7 +40,9 @@ export function render() {
 
   if (S.rule === 'rogue') {
     $('stage').textContent = `${S.stage}/${STAGES.length}`;
-    $('quota').textContent = `${Math.min(S.got, stage().lines)}/${stage().lines}`;
+    $('quota').textContent = `${Math.min(S.got, quota())}/${quota()}`;
+    $('asc').textContent = S.asc;
+    $('ascrow').hidden = !S.asc;
     $('left').textContent = Math.max(0, budget() - S.used);
     $('left').classList.toggle('hot', budget() - S.used <= 5);
   }
@@ -50,7 +52,7 @@ export function render() {
   $('head').textContent = m === 'pick' ? t('ステージ {n} クリア！').replace('{n}', S.stage)
     : m === 'over' && S.won ? t('全ステージクリア！') : t({ ready: '準備はいい？', pause: '一時停止中', over: 'ゲームオーバー' }[m] ?? '');
   $('msg').textContent = m === 'pick' ? t('強化を1つ選んでください')
-    : m === 'over' ? S.score + t('点') + (S.record ? t('、ハイスコア更新！') : '') : '';
+    : m === 'over' ? S.score + t('点') + (S.record ? t('、ハイスコア更新！') : '') + (S.opened ? ' ' + t('アセンション {n} が解放されました！').replace('{n}', S.opened) : '') : '';
   $('msg').hidden = m !== 'over' && m !== 'pick';
   // 選べる強化。数字キーでも選べる
   const offers = m === 'pick' ? S.offers : [];
@@ -63,9 +65,13 @@ export function render() {
       return b;
     }));
   }
-  $('step').hidden = settings.rule === 'rogue'; // ローグライクはステージ1から
+  $('step').hidden = settings.rule === 'rogue' && !unlocked(); // ローグライクはステージ1から。解放したアセンションがあれば段階を選ぶ
   for (const r of ['classic', 'modern', 'rogue']) $(r).setAttribute('aria-pressed', settings.rule === r);
-  $('from').textContent = `${t('開始レベル')} ${S.start}`;
+  $('from').textContent = settings.rule === 'rogue' ? `${t('アセンション')} ${Math.min(settings.ascension, unlocked())}` : `${t('開始レベル')} ${S.start}`;
+  // 選んでいる段階で加わる変化。一番新しいものだけを示す
+  const a = Math.min(settings.ascension, unlocked());
+  $('ascnote').textContent = settings.rule === 'rogue' && a ? t(ASCENSIONS[a - 1]) + (a > 1 ? t('(ほか、下の段階の変化もすべて)') : '') : '';
+  $('ascnote').hidden = !$('ascnote').textContent;
   const startsWithZeros = valid('1' + tidy($('seed').value).slice(1));
   $('used').textContent = badSeed
     ? t(startsWithZeros ? '0000と0001で始まるシードは使えません' : '0〜9とA〜Fの6桁で入力してください')
