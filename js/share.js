@@ -65,8 +65,12 @@ export function paint() {
   const L = 450, R = 1140;
   const [title, over, score, lines, level, start, rate, quads, longest, high, record, seed, spins, combo, classic, mod, rog, stg, perks, won] = labels();
   text(title, L, 88, 44);
-  text(rogue() ? rog : modern() ? mod : classic, L + c.measureText(title).width + 18, 86, 22, { color: '#ffffffc0' }); // ルール
-  text(S.won ? won : over, R, 88, 28, { align: 'right', color: S.won ? '#ffd84a' : '#ffffffc0' });
+  // 右上は2段にする。上にルール、下に結果。題名と重ならないよう、入りきらなければ字を小さくする
+  const room = R - L - c.measureText(title).width - 24, end = S.won ? won : over;
+  let size = 28;
+  for (; size > 16; size -= 2) { c.font = `${size}px ${TEXT}`; if (c.measureText(end).width <= room) break; }
+  text(rogue() ? rog : modern() ? mod : classic, R, 50, 18, { align: 'right', color: '#ffffffa0' });
+  text(end, R, 90, size, { align: 'right', color: S.won ? '#ffd84a' : '#ffffffc0' });
   c.fillStyle = edge; c.fillRect(L, 112, R - L, 4);
   text(score, L, 168, 26);
   // ハイスコア。更新したときは今回のスコアと同じなので、代わりに更新を知らせる
