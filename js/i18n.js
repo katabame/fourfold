@@ -17,6 +17,7 @@ const EN = {
   'Xでシェア': 'Share on X', '4ライン消し': 'Quads', '最長I待ち': 'Longest drought', 'ハイスコア更新！': 'New high score!',
   '共有できませんでした': 'Couldn’t share', '画像をコピーしました。ポストの入力欄に貼り付けてください': 'Image copied. Paste it into your post.',
   '画像を保存しました。ポストに添付してください': 'Image saved. Attach it to your post.',
+  '曲': 'Music', '曲を替える': 'Change music',
   'ホールド': 'Hold', 'ハードドロップ': 'Hard drop', 'ルール': 'Rules', 'クラシック': 'Classic', 'モダン': 'Modern',
   'Tスピン': 'T-spins', 'コンボ': 'Combo', 'ラインを消したTスピンの回数': 'T-spins that cleared lines', '続けてラインを消している回数': 'Consecutive line clears so far',
   '最大コンボ': 'Best combo',

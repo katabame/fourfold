@@ -54,6 +54,7 @@ canvas.mini{display:block;width:100%;aspect-ratio:2/1}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 12px}
 .stats div{display:grid;grid-template-columns:36px 1fr;align-items:center;font-size:15px;text-align:right}
 .btns{display:grid;gap:8px;margin-top:auto}
+#track{font-size:14px;line-height:1.2;padding:4px}
 .pad{grid-area:pad;display:none;touch-action:none;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 /* ルールごとの部品。モダンモードはホールド、5個先までの「次」、ハードドロップとホールドのボタンを足す */
 :root:not(.modern) .only-modern,.modern .only-classic{display:none}

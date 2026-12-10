@@ -72,6 +72,13 @@ $('lang').click();for(const m of ['ready','play','pause','over']){S.mode=m;S.rec
 for(const b of ['12','0000FF']){S.mode='ready';$('seed').value=b;begin();ok('英語エラー',!jp().length,$('used').textContent)}
 clearSeedError();S.mode='ready';$('lang').click();ok('日本語に戻る',document.querySelector('.stage').innerText===ja0&&store.get('lang','')==='ja');
 }catch(e){out.push('FAIL '+e.stack)}
+// 曲
+try{const {TRACKS}=await import('../js/audio.js');
+for(const tr of TRACKS){let b=0,bars=0,ok_=true;for(const [,n] of tr.song){b+=n;if(b===8){b=0;bars++}else if(b>8)ok_=false}ok('曲 '+tr.name+' は小節がそろい、根音の数と合う',ok_&&b===0&&bars===tr.roots.length,bars+'/'+tr.roots.length);}
+ok('曲は4種類以上',TRACKS.length>=4&&new Set(TRACKS.map(t=>t.name)).size===TRACKS.length);
+const t0=settings.track;$('track').click();ok('曲のボタンで次の曲',settings.track===(t0+1)%TRACKS.length&&store.get('track',-1)===settings.track&&$('track').textContent.includes(TRACKS[settings.track].name),$('track').textContent);
+for(let i=1;i<TRACKS.length;i++)dispatchEvent(new KeyboardEvent('keydown',{code:'KeyN'}));ok('Nキーで一周して戻る',settings.track===t0,settings.track);
+}catch(e){out.push('FAIL '+e.stack)}
 // モダンモード
 try{settings.lang='ja';settings.effects=false;S.mode='ready';setStart(-99);
 const vis=e=>e.offsetParent!==null||getComputedStyle(e).display!=='none'&&e.getClientRects().length>0;

@@ -7,6 +7,7 @@ import { S, best, badSeed } from './game.js';
 import { colours, mini, queue } from './draw.js';
 import { t } from './i18n.js';
 import { prepare, shareNote } from './share.js';
+import { track } from './audio.js';
 
 $('stats').innerHTML = SHAPES.map((_, i) => `<div><canvas class="mini" role="img" aria-label="${NAMES[i]}"></canvas><span></span></div>`).join('');
 
@@ -55,4 +56,6 @@ export function render() {
   $('pause').textContent = t(m === 'pause' ? '再開' : '一時停止');
   $('pause').disabled = m !== 'play' && m !== 'pause';
   $('sound').textContent = t(settings.muted ? '音 オフ' : '音 オン');
+  $('track').textContent = `♪ ${track().name}`;
+  $('track').setAttribute('aria-label', `${t('曲を替える')}: ${track().name}`);
 }

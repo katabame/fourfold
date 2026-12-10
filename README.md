@@ -70,7 +70,11 @@ python3 -m http.server 8000
 ## 音について
 
 録音した音源や既存の曲は使っていません。効果音もBGMも、Web Audio の発振器でその場で合成しています。
-- BGM「Falling Lights」: Claude(AnthropicのAI)がこのゲームのために作曲したオリジナル曲です。既存の曲をもとにしていません。
+- BGM: Claude(AnthropicのAI)がこのゲームのために作曲したオリジナル曲です。既存の曲をもとにしていません。「♪」のボタンか N キーで、遊んでいる途中でも替えられます。選んだ曲は次回も使います。
+  - 「Falling Lights」イ短調。最初からある曲
+  - 「Night Grid」ニ短調。少し速めの曲
+  - 「Paper Lanterns」ハ長調。穏やかな曲
+  - 「Overclock」ホ短調。急ぎ足の曲
 - 効果音: このゲームのために作った音です。
 
 どちらも `js/audio.js` にあります。

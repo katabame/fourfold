@@ -2,7 +2,7 @@
 import { $ } from './util.js';
 import { settings, save } from './settings.js';
 import { S, press, lift, pause, go, begin, setStart, setRule, clearSeedError } from './game.js';
-import { wake } from './audio.js';
+import { wake, TRACKS } from './audio.js';
 import { toggleEffects } from './fx.js';
 import { toggleLang } from './i18n.js';
 import { render } from './ui.js';
@@ -10,6 +10,12 @@ import { share } from './share.js';
 
 const KEYS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowDown: 'down', ArrowUp: 'cw', KeyX: 'cw', KeyZ: 'ccw', Space: 'hard', KeyC: 'hold', ShiftLeft: 'hold', ShiftRight: 'hold' }; // ハードドロップとホールドはモダンモードだけで効く
 
+// 曲を順に替える。遊んでいる途中でも替えられる
+function nextTrack() {
+  settings.track = (settings.track + 1) % TRACKS.length;
+  save('track');
+  render();
+}
 function mute() {
   settings.muted = !settings.muted;
   save('muted');
@@ -30,6 +36,7 @@ addEventListener('keydown', e => {
   if (e.repeat) return;
   if (e.code === 'KeyP' || e.code === 'Escape') pause();
   else if (e.code === 'KeyM') mute();
+  else if (e.code === 'KeyN') nextTrack();
   else if (e.code === 'KeyE') toggleEffects();
   else if (S.mode === 'play') press(k);
   else if (e.code === 'Enter') go();
@@ -66,6 +73,7 @@ $('minus').onclick = () => setStart(-1);
 $('plus').onclick = () => setStart(1);
 $('pause').onclick = () => pause();
 $('sound').onclick = () => { mute(); if (S.mode === 'play') $('sound').blur(); };
+$('track').onclick = () => { nextTrack(); if (S.mode === 'play') $('track').blur(); };
 
 // 別の窓やタブに移ったら一時停止する
 addEventListener('blur', () => pause(true));
