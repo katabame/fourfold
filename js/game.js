@@ -270,10 +270,12 @@ export function tick() {
 // モダンモードの1フレーム。横移動は10フレーム溜めて2フレームごと。下を押している間も横に動ける
 function modernTick(hit) {
   if (hit.hold && !S.swapped) {
-    const t = S.piece.t;
-    if (S.hold < 0) spawn(); else enter(S.hold);
+    // 画面を描き直す前にホールドを入れ替えておく(spawn と enter はその場で描き直す)
+    const t = S.piece.t, h = S.hold;
     S.hold = t;
+    if (h < 0) spawn(); else enter(h);
     S.swapped = true;
+    render();
     tone(330, .06);
     if (S.mode !== 'play') return;
   }

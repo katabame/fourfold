@@ -12,6 +12,7 @@ const { settings } = await import('../js/settings.js');
 const game = await import('../js/game.js');
 const { localize } = await import('../js/i18n.js');
 const { render } = await import('../js/ui.js');
+const { mini: mini_ } = await import('../js/draw.js');
 const { FX, MAX, fxFrame, toggleEffects } = await import('../js/fx.js');
 const share = await import('../js/share.js');
 await import('../js/input.js');
@@ -88,7 +89,7 @@ $('seed').value='123457';begin();const c=[];for(let i=0;i<70;i++){c.push(S.piece
 ok('5個先まで見える',S.queue.length===5&&S.next===S.queue[0]);}
 $('seed').value='';begin();ok('最初のブロックも静止しない',S.hover===0);{const y=S.piece.y;T(61);ok('レベル1は約1秒で1段',S.piece.y===y+1,S.piece.y);}
 S.board.fill(0);S.score=0;M(0,0,4,0);tap('hard');ok('ハードドロップで即固定',S.piece&&S.piece.y===0&&S.board[19*W+3]&&S.board[19*W+5]&&S.board[18*W+4],S.board.slice(170).join(''));ok('ハードドロップは1段2点',S.score===38,S.score);ok('待たずに次が出る',!!S.piece&&S.wait===0);
-{S.board.fill(0);S.hold=-1;S.swapped=false;const t=S.piece.t,n=S.queue[0];tap('hold');ok('ホールドで次のブロックに替わる',S.hold===t&&S.piece.t===n&&S.swapped,S.hold+'/'+S.piece.t);const u=S.piece.t;tap('hold');ok('1個につきホールドは1回',S.piece.t===u&&S.hold===t);tap('hard');T(1);const v=S.piece.t;tap('hold');ok('固定後はホールドと入れ替え',S.piece.t===t&&S.hold===v,S.piece.t+'/'+S.hold);}
+{S.board.fill(0);S.hold=-1;S.swapped=false;const ink=()=>{const c=$('hold');return c.width&&c.getContext('2d').getImageData(0,0,c.width,c.height).data.some((v,i)=>i%4===3&&v)};mini_($('hold'));const t=S.piece.t,n=S.queue[0];tap('hold');ok('ホールドした直後に枠へ描かれる',ink());ok('ホールドで次のブロックに替わる',S.hold===t&&S.piece.t===n&&S.swapped,S.hold+'/'+S.piece.t);const u=S.piece.t;tap('hold');ok('1個につきホールドは1回',S.piece.t===u&&S.hold===t);tap('hard');T(1);const v=S.piece.t;tap('hold');ok('固定後はホールドと入れ替え',S.piece.t===t&&S.hold===v,S.piece.t+'/'+S.hold);}
 S.board.fill(0);M(0,0,4,19);T(29);ok('接地しても29フレームは固定しない',S.piece.y===19&&!S.board.some(Boolean));T(1);ok('30フレームで固定',S.board[19*W+4]&&S.piece.y===0);
 S.board.fill(0);M(0,0,4,19);T(20);tap('left');T(20);ok('動かすと固定までの猶予が戻る',S.piece.y===19&&S.lockt===21,S.lockt);
 S.board.fill(0);M(0,0,4,19);for(let i=0;i<15;i++)tap(i%2?'right':'left');ok('15回までは延ばせる',S.piece.y===19&&S.resets===14,S.resets);tap('right');ok('猶予を延ばせるのは15回まで',S.board.some(Boolean)&&S.piece.y===0,S.resets);
